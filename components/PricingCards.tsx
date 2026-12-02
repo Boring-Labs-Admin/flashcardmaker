@@ -15,7 +15,7 @@ const FREE_FEATURES = [
   'Download decks as PDF',
 ];
 
-const PLUS_FEATURES: ReactNode[] = [
+export const PLUS_FEATURES: ReactNode[] = [
   <span key="unlimited"><b>Unlimited</b> generations</span>,
   <span key="topic">Generate decks from <b>any topic</b> with AI</span>,
   <span key="cards">Up to <b>60 cards</b> per deck</span>,

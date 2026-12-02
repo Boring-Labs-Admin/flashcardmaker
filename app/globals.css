@@ -497,6 +497,21 @@ textarea:focus { outline: none; border-color: var(--yellow-bolt); box-shadow: 0 
 
 /* ── WIDE / SETTINGS MODALS ─────────────────────────────── */
 .modal-wide { max-width: 1140px; width: 95%; max-height: 90vh; overflow-y: auto; }
+/* Dashboard upgrade popup: the outer box clips (so all four corners stay rounded); only the inner area scrolls, and only on very short screens. */
+.modal-upgrade { max-width: 860px; width: 95%; padding: 0; overflow: hidden; max-height: calc(100vh - 2rem); display: flex; flex-direction: column; text-align: left; }
+.upgrade-scroll { overflow-y: auto; padding: 2rem 2.25rem; }
+.upgrade-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 1.75rem; align-items: start; }
+.upgrade-left .modal-title { font-size: 1.6rem; }
+.upgrade-left .modal-subtitle { margin-bottom: 1.25rem; }
+.upgrade-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.upgrade-features li { display: flex; gap: 0.55rem; align-items: flex-start; font-family: var(--sans); font-size: 0.88rem; color: var(--ink); }
+.upgrade-features li svg { flex-shrink: 0; margin-top: 0.15rem; color: var(--cobalt-blue); }
+.upgrade-right { background: linear-gradient(165deg, var(--cobalt-blue), #013f95); color: white; border-radius: 12px; padding: 1.5rem; }
+.upgrade-right .kicker { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem; }
+.upgrade-right .price { font-family: var(--mono); font-size: 1.8rem; font-weight: 800; margin-bottom: 0.15rem; }
+.upgrade-right .price small { font-size: 0.9rem; font-weight: 600; opacity: 0.7; }
+.upgrade-right .sub { font-family: var(--sans); font-size: 0.8rem; opacity: 0.7; margin: 0 0 1rem; }
+@media (max-width: 700px) { .upgrade-grid { grid-template-columns: 1fr; } .upgrade-scroll { padding: 1.5rem 1.25rem; } }
 .pricing-cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; align-items: stretch; max-width: 760px; margin: 0 auto; }
 @media (max-width: 640px) { .pricing-cards-grid { grid-template-columns: 1fr; } }
 

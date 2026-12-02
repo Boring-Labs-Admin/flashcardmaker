@@ -5,23 +5,24 @@ import NavBar from '@/components/NavBar';
 import PricingCards from '@/components/PricingCards';
 import ComparisonTable from '@/components/ComparisonTable';
 import FaqAccordion from '@/components/FaqAccordion';
+import { PLUS_PLANS, MONTHLY_PRICE, LOWEST_PER_MONTH, formatGBP, perMonthPence, savingPercent } from '@/lib/pricing';
 
 export const metadata: Metadata = {
   title: 'Pricing | Free and Plus Plans | Flashcard Maker',
   description:
-    'Start free with 1 generation per day. Upgrade to Flashcard Maker Plus for unlimited generations, AI topic generation, 60-card decks and priority processing. From £4.99/month or £39/year.',
+    `Start free with 1 generation per day. Upgrade to Flashcard Maker Plus for unlimited generations, AI topic generation, 60-card decks and priority processing. From ${LOWEST_PER_MONTH}/month on the 12-month plan, or ${MONTHLY_PRICE} month to month.`,
   alternates: { canonical: 'https://flashcardmaker.co.uk/pricing' },
   openGraph: {
     title: 'Pricing | Free and Plus Plans | Flashcard Maker',
     description:
-      'Start free with 1 generation per day. Upgrade to Plus for unlimited flashcard generations. From £4.99/month.',
+      `Start free with 1 generation per day. Upgrade to Plus for unlimited flashcard generations. From ${LOWEST_PER_MONTH}/month.`,
     url: 'https://flashcardmaker.co.uk/pricing',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Flashcard Maker Pricing',
-    description: 'Free plan plus Plus subscription from £4.99/month or £39/year.',
+    description: `Free plan plus Plus subscription from ${LOWEST_PER_MONTH}/month (${MONTHLY_PRICE} month to month).`,
   },
 };
 
@@ -39,20 +40,13 @@ const jsonLd = {
       priceCurrency: 'GBP',
       description: '1 generation per day, banks up to 5, 30 cards per deck',
     },
-    {
+    ...PLUS_PLANS.map(plan => ({
       '@type': 'Offer',
-      name: 'Plus Monthly',
-      price: '4.99',
+      name: `Plus ${plan.label}`,
+      price: (plan.pence / 100).toFixed(2),
       priceCurrency: 'GBP',
-      description: 'Unlimited generations, AI topic generation, 60 cards per deck, priority processing',
-    },
-    {
-      '@type': 'Offer',
-      name: 'Plus Annual',
-      price: '39',
-      priceCurrency: 'GBP',
-      description: 'Unlimited generations, AI topic generation, 60 cards per deck, priority processing — best value',
-    },
+      description: `Unlimited generations, AI topic generation, 60 cards per deck, priority processing. Billed every ${plan.months === 1 ? 'month' : `${plan.months} months`}.`,
+    })),
   ],
 };
 
@@ -63,11 +57,11 @@ const FAQS = [
   },
   {
     q: 'Can I cancel Plus any time?',
-    a: 'Yes. Manage or cancel your subscription anytime from your Flashboard — no minimum term, no cancellation fee.',
+    a: 'Yes. Cancel from your Flashboard whenever you like (Settings → Manage Subscription). Plus plans renew automatically at the end of each period until you cancel, and you keep Plus until the end of the period you have paid for.',
   },
   {
-    q: 'Is the yearly plan really cheaper?',
-    a: '£39/year works out to about £3.25/month — roughly 35% less than paying monthly at £4.99.',
+    q: 'Are the longer plans cheaper?',
+    a: `Yes — the longer you commit, the less you pay per month. Paying month to month costs ${MONTHLY_PRICE}. ${PLUS_PLANS.slice(1).map(p => `${p.label} is ${formatGBP(p.pence)} (${formatGBP(perMonthPence(p))}/month, ${savingPercent(p)}% less)`).join('; ')}.`,
   },
 ];
 

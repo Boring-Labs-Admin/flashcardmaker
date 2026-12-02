@@ -8,8 +8,10 @@ export const dynamic = 'force-dynamic';
 
 // All price IDs live server-side — client only passes a productKey string
 const PRODUCT_MAP = {
-  plus_monthly: { priceId: PRICE_IDS.plusMonthly },
-  plus_yearly:  { priceId: PRICE_IDS.plusYearly },
+  plus_1m:  { priceId: PRICE_IDS.plus_1m },
+  plus_3m:  { priceId: PRICE_IDS.plus_3m },
+  plus_6m:  { priceId: PRICE_IDS.plus_6m },
+  plus_12m: { priceId: PRICE_IDS.plus_12m },
 } as const;
 
 export type ProductKey = keyof typeof PRODUCT_MAP;
@@ -41,9 +43,18 @@ export async function POST(request: NextRequest) {
   // Look up or create a Stripe customer linked to this user
   const { data: planData } = await supabaseAdmin
     .from('user_plans')
-    .select('stripe_customer_id')
+    .select('stripe_customer_id, plan, stripe_subscription_id')
     .eq('user_id', userId)
     .single();
+
+  // Never start a second subscription for someone who already pays: it would charge them twice.
+  // They change or cancel their plan from the Stripe customer portal instead.
+  if (planData?.plan === 'plus' && planData?.stripe_subscription_id) {
+    return NextResponse.json(
+      { error: 'You already have an active Plus subscription. Manage it from Settings → Manage Subscription.' },
+      { status: 409 },
+    );
+  }
 
   let customerId: string | undefined = planData?.stripe_customer_id ?? undefined;
 

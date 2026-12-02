@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Zap } from 'lucide-react';
+import { MOST_POPULAR_PLAN, MONTHLY_PRICE, PlusPlanKey, formatGBP, getPlan, savingPercent } from '@/lib/pricing';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -10,10 +11,12 @@ interface UpgradeModalProps {
 
 export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
   const [loading, setLoading] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
   if (!isOpen) return null;
 
-  const handleCheckout = async (productKey: 'plus_monthly' | 'plus_yearly') => {
+  const handleCheckout = async (productKey: PlusPlanKey) => {
+    setError('');
     setLoading(productKey);
     try {
       const res = await fetch('/api/stripe/checkout', {
@@ -22,13 +25,19 @@ export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
         body: JSON.stringify({ productKey }),
       });
       const data = await res.json();
-      if (data.url) window.location.href = data.url;
+      if (data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      setError(data.error || 'Something went wrong. Please try again.');
     } catch {
-      // silently reset — user can retry
-    } finally {
-      setLoading(null);
+      setError('Something went wrong. Please try again.');
     }
+    setLoading(null);
   };
+
+  const mainPlan = getPlan(MOST_POPULAR_PLAN);
+  const yearPlan = getPlan('plus_12m');
 
   return (
     <div
@@ -102,7 +111,7 @@ export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
         {/* CTA buttons */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
           <button
-            onClick={() => handleCheckout('plus_monthly')}
+            onClick={() => handleCheckout(mainPlan.key)}
             disabled={!!loading}
             style={{
               width: '100%',
@@ -118,10 +127,10 @@ export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
               opacity: loading ? 0.7 : 1,
             }}
           >
-            {loading === 'plus_monthly' ? 'Opening…' : 'Get Plus — £4.99/month'}
+            {loading === mainPlan.key ? 'Opening…' : `Get Plus — ${formatGBP(mainPlan.pence)} for ${mainPlan.label}`}
           </button>
           <button
-            onClick={() => handleCheckout('plus_yearly')}
+            onClick={() => handleCheckout(yearPlan.key)}
             disabled={!!loading}
             style={{
               width: '100%',
@@ -137,8 +146,12 @@ export default function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
               opacity: loading ? 0.7 : 1,
             }}
           >
-            {loading === 'plus_yearly' ? 'Opening…' : '£39/year — save 35%'}
+            {loading === yearPlan.key ? 'Opening…' : `${formatGBP(yearPlan.pence)} for ${yearPlan.label} — save ${savingPercent(yearPlan)}%`}
           </button>
+          {error && <p role="alert" style={{ fontSize: '0.78rem', margin: 0, textAlign: 'center', color: '#F5C518' }}>{error}</p>}
+          <a href="/pricing#plans" style={{ textAlign: 'center', fontSize: '0.75rem', color: 'white', opacity: 0.75, textDecoration: 'underline' }}>
+            See all plans — from {MONTHLY_PRICE} a month
+          </a>
           <button
             onClick={onClose}
             style={{

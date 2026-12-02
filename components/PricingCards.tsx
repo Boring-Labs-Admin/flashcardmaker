@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 import { Check, Zap } from 'lucide-react';
 import PricingCheckoutButtons from '@/components/PricingCheckoutButtons';
 import PricingSignUpButton from '@/components/PricingSignUpButton';
+import { LOWEST_PER_MONTH, MONTHLY_PRICE } from '@/lib/pricing';
 
 const FREE_FEATURES = [
   '1 free generation per day',
@@ -47,10 +48,10 @@ export default function PricingCards() {
 
       {/* Plus — highlighted */}
       <div className="tier pop">
-        <span className="pop-badge">Most popular</span>
+        <span className="pop-badge">Best value</span>
         <div className="kicker"><Zap size={13} /> Flashcard Maker Plus</div>
-        <div className="price">£4.99<small> /month</small></div>
-        <p className="sub">or £39/year — save 35%</p>
+        <div className="price">From {LOWEST_PER_MONTH}<small> /month</small></div>
+        <p className="sub">on the 12-month plan · or {MONTHLY_PRICE} month to month</p>
         <PricingCheckoutButtons />
         <ul>
           {PLUS_FEATURES.map((f, i) => (

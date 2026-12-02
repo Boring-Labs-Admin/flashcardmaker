@@ -45,8 +45,12 @@ export async function GET(request: NextRequest) {
   const cards: Flashcard[] = deck.flashcards ?? [];
   const now = Date.now();
 
+  // ?all=1 = "practise anyway": include cards that were rated recently and aren't due yet.
+  const practiseAll = request.nextUrl.searchParams.get('all') === '1';
+
   const unrated: StudyQueueCard[] = [];
   const due: (StudyQueueCard & { nextReviewAt: number })[] = [];
+  const notDue: (StudyQueueCard & { nextReviewAt: number })[] = [];
 
   cards.forEach((card, index) => {
     const row = confidenceByIndex.get(index);
@@ -55,22 +59,27 @@ export async function GET(request: NextRequest) {
       return;
     }
     const nextReviewAt = row.next_review ? new Date(row.next_review).getTime() : 0;
-    if (nextReviewAt <= now) {
-      due.push({
-        index,
-        question: card.question,
-        answer: card.answer,
-        currentConfidence: row.confidence as StudyQueueCard['currentConfidence'],
-        nextReviewAt,
-      });
-    }
+    const entry = {
+      index,
+      question: card.question,
+      answer: card.answer,
+      currentConfidence: row.confidence as StudyQueueCard['currentConfidence'],
+      nextReviewAt,
+    };
+    (nextReviewAt <= now ? due : notDue).push(entry);
   });
 
   due.sort((a, b) => a.nextReviewAt - b.nextReviewAt);
+  notDue.sort((a, b) => a.nextReviewAt - b.nextReviewAt);
 
+  // When the next rated card comes due, so the app can say "back in 8 minutes" instead of a dead end.
+  const nextDueAt = notDue.length > 0 ? new Date(notDue[0].nextReviewAt).toISOString() : null;
+
+  const strip = ({ nextReviewAt: _nextReviewAt, ...rest }: StudyQueueCard & { nextReviewAt: number }) => rest;
   const queue: StudyQueueCard[] = [
     ...unrated,
-    ...due.map(({ nextReviewAt: _nextReviewAt, ...rest }) => rest),
+    ...due.map(strip),
+    ...(practiseAll ? notDue.map(strip) : []),
   ];
 
   // Every rated card's confidence, including ones not due yet (the queue leaves those out).
@@ -82,5 +91,6 @@ export async function GET(request: NextRequest) {
     ratings,
     totalCards: cards.length,
     dueCards: queue.length,
+    nextDueAt,
   });
 }

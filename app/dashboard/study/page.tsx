@@ -11,6 +11,17 @@ import StudySessionScreens from '@/components/study/StudySessionScreens';
 import CBRIntroScreen from '@/components/study/CBRIntroScreen';
 import { CBR_INTRO_SEEN_KEY } from '@/components/study/cbrConstants';
 
+// "now", "in 8 minutes", "in 3 hours", "in 2 days" — for when the next rated card comes due.
+function formatDueIn(iso: string): string {
+  const mins = Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 60_000));
+  if (mins < 1) return 'now';
+  if (mins < 60) return `in ${mins} minute${mins === 1 ? '' : 's'}`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `in ${hours} hour${hours === 1 ? '' : 's'}`;
+  const days = Math.round(hours / 24);
+  return `in ${days} day${days === 1 ? '' : 's'}`;
+}
+
 function StudyPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -21,6 +32,9 @@ function StudyPageContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [introSeen, setIntroSeen] = useState(true);
+  // "Practise anyway": include cards that were rated recently and aren't due for review yet.
+  const [practiseAll, setPractiseAll] = useState(false);
+  const [nextDueAt, setNextDueAt] = useState<string | null>(null);
 
   const deck = decks.find(d => d.id === deckId);
 
@@ -30,20 +44,23 @@ function StudyPageContent() {
       setLoading(false);
       return;
     }
+    setLoading(true);
     setIntroSeen(typeof window !== 'undefined' && localStorage.getItem(CBR_INTRO_SEEN_KEY) === 'true');
 
-    fetch(`/api/study/queue?deckId=${deckId}`)
+    // cache: 'no-store' so finishing a session and coming straight back never shows an old queue
+    fetch(`/api/study/queue?deckId=${deckId}${practiseAll ? '&all=1' : ''}`, { cache: 'no-store' })
       .then(r => r.json())
       .then(data => {
         if (data.error) {
           setError(data.error);
         } else {
           setQueue(data.queue);
+          setNextDueAt(data.nextDueAt ?? null);
         }
       })
       .catch(() => setError('Failed to load study queue. Please try again.'))
       .finally(() => setLoading(false));
-  }, [deckId]);
+  }, [deckId, practiseAll]);
 
   const handleExit = () => router.push('/dashboard/decks');
 
@@ -83,6 +100,8 @@ function StudyPageContent() {
     return (
       <div className="cbr-fullscreen-status">
         <p>You&apos;re all caught up — no cards are due for review right now.</p>
+        {nextDueAt && <p style={{ opacity: 0.7, fontSize: '0.9rem' }}>Your next cards are due {formatDueIn(nextDueAt)}.</p>}
+        <button className="btn" onClick={() => setPractiseAll(true)}>Practise all cards anyway</button>
         <Link href="/dashboard/decks" className="btn-outline">← Back to Your Flashcards</Link>
       </div>
     );

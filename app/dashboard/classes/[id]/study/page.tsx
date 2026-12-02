@@ -24,12 +24,14 @@ function ClassStudyContent() {
   const [introSeen, setIntroSeen] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     setIntroSeen(typeof window !== 'undefined' && localStorage.getItem(CBR_INTRO_SEEN_KEY) === 'true');
 
     fetch(`/api/classes/${classId}/study`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode }),
+      cache: 'no-store',
     })
       .then(r => r.json())
       .then(data => {
@@ -82,6 +84,11 @@ function ClassStudyContent() {
     return (
       <div className="cbr-fullscreen-status">
         <p>You&apos;re all caught up — no cards are due for review right now.</p>
+        {mode !== 'random' && (
+          <Link href={`/dashboard/classes/${classId}/study?mode=random`} className="btn">
+            Practise all cards anyway
+          </Link>
+        )}
         <Link href={`/dashboard/classes/${classId}`} className="btn-outline">← Back to set</Link>
       </div>
     );

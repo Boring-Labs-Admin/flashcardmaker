@@ -26,12 +26,12 @@ const CONTENT: Record<LimitReason, { title: string; body: string; cta: string }>
   ai_cards: {
     title: 'Free AI cards used up',
     body: `You've used all ${FREE_AI_CARD_ALLOWANCE} AI-generated cards on the free plan. Add cards by hand for free, or upgrade to Plus for unlimited AI cards.`,
-    cta: 'Go to your Flashboard',
+    cta: 'Go to your Dashboard',
   },
   chars: {
     title: 'Text too long',
     body: 'The Free plan supports up to 20,000 characters (~10 pages). Upgrade to Plus for up to 100,000 characters — paste entire chapters and full documents.',
-    cta: 'Go to your Flashboard',
+    cta: 'Go to your Dashboard',
   },
 };
 

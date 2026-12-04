@@ -43,6 +43,7 @@ export default function Footer() {
           <div className="site-footer-col-links">
             <Link href="/">Make flashcards</Link>
             <Link href="/library">Free library</Link>
+            <Link href="/how-it-works">How it works</Link>
             <Link href="/pricing">Pricing</Link>
             <button onClick={() => setIsModalOpen(true)} style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer', color: 'var(--yellow-bolt)', fontFamily: 'var(--mono)', fontSize: '0.85rem', fontWeight: 700 }}>Log in</button>
           </div>

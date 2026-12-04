@@ -321,7 +321,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
             </div>
             <div className="tool-toolbar-right">
               {savedDeck ? (
-                <span className="saved-indicator"><Check size={15} strokeWidth={2.5} /> Saved to Flashboard</span>
+                <span className="saved-indicator"><Check size={15} strokeWidth={2.5} /> Saved to Dashboard</span>
               ) : !user ? (
                 <button className="locked-btn" onClick={handleSaveClick} title="Create a free account to save this deck forever">
                   <Save size={15} /> Save forever <span className="locked-icon"><Lock size={12} /></span>
@@ -406,7 +406,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
         <div className="feature">
           <div style={{ marginBottom: '1rem' }}><Target size={40} strokeWidth={1.75} /></div>
           <div style={{ fontWeight: 700, fontSize: '1.1rem', marginBottom: '0.5rem' }}>Start For Free</div>
-          <div style={{ fontSize: '0.9rem', opacity: 0.8 }}>Generate one free deck per day without an account. Or sign up for free and save your decks to your Flashboard.</div>
+          <div style={{ fontSize: '0.9rem', opacity: 0.8 }}>Generate one free deck per day without an account. Or sign up for free and save your decks to your Dashboard.</div>
         </div>
       </div>}
 

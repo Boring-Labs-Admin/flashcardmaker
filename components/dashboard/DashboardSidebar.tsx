@@ -100,7 +100,7 @@ export default function DashboardSidebar() {
         >
           {isMobileOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
-        <Link href="/" className="dashboard-mobile-logo">Flashcard Maker</Link>
+        <Link href="/" className="dashboard-mobile-logo" target="_blank">Flashcard Maker</Link>
       </div>
 
       {isMobileOpen && (
@@ -108,7 +108,7 @@ export default function DashboardSidebar() {
       )}
 
       <aside className={`dashboard-sidebar${isMobileOpen ? ' open' : ''}`}>
-        <Link href="/" className="dashboard-sidebar-logo" title="Back to the home page">Flashcard Maker</Link>
+        <Link href="/" className="dashboard-sidebar-logo" title="Open the home page in a new tab" target="_blank">Flashcard Maker</Link>
 
         {stats && (
           <div className="sidebar-stats-row">

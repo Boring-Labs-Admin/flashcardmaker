@@ -13,7 +13,7 @@ type Reason = 'save' | 'library' | 'generic';
 
 // Same wording the old login popup used, so context-specific prompts read the same.
 const SIGNUP_SUBTITLES: Record<Reason, string> = {
-  save: 'Create a free account to save this deck forever — access it anytime from your Flashboard.',
+  save: 'Create a free account to save this deck forever — access it anytime from your Dashboard.',
   library: 'Create a free account to see every card in this deck — no payment needed.',
   generic: 'Save your decks, access them anywhere, and track your progress.',
 };
@@ -100,7 +100,7 @@ export default function LoginForm() {
 
   return (
     <AuthShell
-      title={isSignup ? 'Create your free account' : 'Log in to your Flashboard'}
+      title={isSignup ? 'Create your free account' : 'Log in to your Dashboard'}
       subtitle={isSignup ? SIGNUP_SUBTITLES[reason] : 'Welcome back — pick up where you left off.'}
     >
       <button type="button" className="modal-btn secondary" onClick={() => signInWithGoogle(next)}>

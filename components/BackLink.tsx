@@ -8,7 +8,7 @@ export default function BackLink() {
   const fromDashboard = searchParams.get('from') === 'dashboard';
   return (
     <Link href={fromDashboard ? '/dashboard' : '/'} className="back-link">
-      {fromDashboard ? '← Flashboard' : '← Home'}
+      {fromDashboard ? '← Dashboard' : '← Home'}
     </Link>
   );
 }

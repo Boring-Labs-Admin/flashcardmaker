@@ -66,7 +66,7 @@ export default function ResetPasswordForm() {
   }
 
   if (done) {
-    return <AuthShell title="Password updated" subtitle="Taking you to your Flashboard…" />;
+    return <AuthShell title="Password updated" subtitle="Taking you to your Dashboard…" />;
   }
 
   return (

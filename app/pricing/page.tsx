@@ -57,7 +57,7 @@ const FAQS = [
   },
   {
     q: 'Can I cancel Plus any time?',
-    a: 'Yes. Cancel from your Flashboard whenever you like (Settings → Manage Subscription). Plus plans renew automatically at the end of each period until you cancel, and you keep Plus until the end of the period you have paid for.',
+    a: 'Yes. Cancel from your Dashboard whenever you like (Settings → Manage Subscription). Plus plans renew automatically at the end of each period until you cancel, and you keep Plus until the end of the period you have paid for.',
   },
   {
     q: 'Are the longer plans cheaper?',

@@ -12,7 +12,7 @@ export default function PricingSignUpButton() {
   const pathname = usePathname();
 
   if (user) {
-    // Already inside the dashboard — "Go to Flashboard" would link to the page you're already on
+    // Already inside the dashboard — "Go to Dashboard" would link to the page you're already on
     if (pathname?.startsWith('/dashboard')) {
       return (
         <div className="btn-ghost" style={{ width: '100%', justifyContent: 'center', marginBottom: '1.5rem', cursor: 'default' }}>
@@ -22,7 +22,7 @@ export default function PricingSignUpButton() {
     }
     return (
       <Link href="/dashboard" className="btn-ghost" style={{ width: '100%', justifyContent: 'center', marginBottom: '1.5rem' }}>
-        Go to Flashboard →
+        Go to Dashboard →
       </Link>
     );
   }

@@ -70,7 +70,7 @@ export default function LibraryDeckView({ deck }: { deck: LibraryDeck }) {
             onClick={saveToFlashboard}
             disabled={saving || saved}
           >
-            {saved ? <><Check size={15} strokeWidth={2.5} /> Saved to Flashboard</> : saving ? 'Saving…' : 'Save to Flashboard'}
+            {saved ? <><Check size={15} strokeWidth={2.5} /> Saved to Dashboard</> : saving ? 'Saving…' : 'Save to Dashboard'}
           </button>
         )}
       </div>

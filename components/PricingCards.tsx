@@ -11,7 +11,7 @@ const FREE_FEATURES = [
   `${FREE_AI_CARD_ALLOWANCE} AI-generated cards (paste or upload)`,
   `Up to ${MAX_CARDS_PER_DECK} cards per AI deck`,
   'Unlimited cards you type or import yourself',
-  'Save decks to your Flashboard',
+  'Save decks to your Dashboard',
   'Flip, list & test study modes',
   'Download decks as PDF',
 ];

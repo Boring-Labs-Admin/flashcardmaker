@@ -44,7 +44,7 @@ export default function SaveDeckModal({ isOpen, onClose, flashcards, topic, onSa
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-logo"><Save size={40} strokeWidth={1.75} /></div>
         <div className="modal-title">Save Your Deck</div>
-        <div className="modal-subtitle">{flashcards.length} cards will be saved to your Flashboard.</div>
+        <div className="modal-subtitle">{flashcards.length} cards will be saved to your Dashboard.</div>
         <input
           className="deck-name-input"
           type="text"

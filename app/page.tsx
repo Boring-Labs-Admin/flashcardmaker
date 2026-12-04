@@ -3,7 +3,7 @@ import HomeContent from '@/components/HomeContent';
 
 export const metadata: Metadata = {
   title: 'Flashcard Maker - Generate flashcards and revise for free',
-  description: 'Create flashcards in seconds from PDFs, notes or slides. Start free and generate your first revision deck instantly. Sign up to a free account to save them to your Flashboard.',
+  description: 'Create flashcards in seconds from PDFs, notes or slides. Start free and generate your first revision deck instantly. Sign up to a free account to save them to your Dashboard.',
   alternates: {
     canonical: 'https://flashcardmaker.co.uk',
   },

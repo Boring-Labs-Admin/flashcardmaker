@@ -1,8 +1,8 @@
 'use client';
 import { useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { UploadCloud, FileText, X, Zap, Sparkles } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { UploadCloud, FileText, X, Zap, Lock } from 'lucide-react';
 import UpgradeModal from '@/components/UpgradeModal';
-import FlashboardModal from '@/components/FlashboardModal';
 import { readAsDataUrl, compressImage, MAX_PAYLOAD_BYTES } from '@/lib/imageCompression';
 
 export type InputSectionTab = 'paste' | 'upload' | 'topic';
@@ -67,8 +67,8 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
   const [fileError, setFileError] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [showSignUpModal, setShowSignUpModal] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
   useImperativeHandle(ref, () => ({
     trimToLimit: () => {
@@ -254,61 +254,14 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
                   placeholder="e.g. The causes of World War 1, Photosynthesis for A-level Biology, JavaScript promises..."
                   style={{ cursor: 'not-allowed', background: '#F5F7FB', opacity: 0.6 }}
                 />
-                <div style={{
-                  marginTop: '1rem',
-                  background: 'var(--sky)',
-                  border: `1.5px solid var(--line)`,
-                  borderRadius: 10,
-                  padding: '1rem 1.25rem',
-                  textAlign: 'center',
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.4rem', color: '#004AAD' }}><Sparkles size={24} strokeWidth={1.75} /></div>
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#004AAD', marginBottom: '0.3rem' }}>
-                    {isLoggedIn ? 'Upgrade to Plus to unlock' : 'Plus feature'}
-                  </div>
-                  <div style={{ fontSize: '0.78rem', opacity: 0.65, marginBottom: '0.9rem', lineHeight: 1.5 }}>
-                    {isLoggedIn
-                      ? 'Generate a full deck from any topic with no source material needed.'
-                      : 'Create a free account, then upgrade to Plus to generate flashcards from any topic.'}
-                  </div>
-                  {isLoggedIn ? (
-                    <button
-                      onClick={() => setShowUpgradeModal(true)}
-                      style={{
-                        display: 'inline-block',
-                        background: '#004AAD',
-                        color: 'white',
-                        borderRadius: 7,
-                        padding: '0.5rem 1.25rem',
-                        fontSize: '0.82rem',
-                        fontWeight: 700,
-                        border: 'none',
-                        cursor: 'pointer',
-                        fontFamily: 'inherit',
-                      }}
-                    >
-                      Upgrade to Plus →
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => setShowSignUpModal(true)}
-                      style={{
-                        display: 'inline-block',
-                        background: '#004AAD',
-                        color: 'white',
-                        borderRadius: 7,
-                        padding: '0.5rem 1.25rem',
-                        fontSize: '0.82rem',
-                        fontWeight: 700,
-                        border: 'none',
-                        cursor: 'pointer',
-                        fontFamily: 'inherit',
-                      }}
-                    >
-                      Sign up free →
-                    </button>
-                  )}
-                </div>
+                {/* Replaces Generate: visitors go to sign-up, free accounts see the Plus plans. */}
+                <button
+                  className="btn"
+                  style={{ marginTop: 'auto' }}
+                  onClick={() => isLoggedIn ? setShowUpgradeModal(true) : router.push('/login?mode=signup')}
+                >
+                  <Lock size={18} /> Sign up to Plus to unlock this feature
+                </button>
               </>
             )}
           </div>
@@ -316,7 +269,6 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
       </div>
 
       <UpgradeModal isOpen={showUpgradeModal} onClose={() => setShowUpgradeModal(false)} />
-      <FlashboardModal isOpen={showSignUpModal} onClose={() => setShowSignUpModal(false)} />
     </>
   );
 });

@@ -70,7 +70,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
         setIsPlusUser(!data.anonymous && data.plan === 'plus');
       })
       .catch(() => {}); // silently fail — default free limit already set
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     if (flashcards.length === 0 || savedDeck) return;

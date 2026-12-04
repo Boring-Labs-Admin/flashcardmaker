@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useDashboard } from '@/lib/dashboard-context';
 import { UserStats } from '@/lib/types';
 import StudyHistoryChart from './StudyHistoryChart';
+import RecentlyStudied from './RecentlyStudied';
 
 import { STATS_CACHE_KEY, STATS_CACHE_TTL_MS } from '@/lib/statsCache';
 
@@ -107,7 +108,7 @@ export default function DashboardSidebar() {
       )}
 
       <aside className={`dashboard-sidebar${isMobileOpen ? ' open' : ''}`}>
-        <div className="dashboard-sidebar-logo">Flashcard Maker</div>
+        <Link href="/" className="dashboard-sidebar-logo" title="Back to the home page">Flashcard Maker</Link>
 
         {stats && (
           <div className="sidebar-stats-row">
@@ -130,6 +131,8 @@ export default function DashboardSidebar() {
         )}
 
         <SidebarLinks pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+
+        <RecentlyStudied onNavigate={() => setMobileOpen(false)} />
 
         <div className="dashboard-sidebar-user">
           {isUserMenuOpen && (

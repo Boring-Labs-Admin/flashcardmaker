@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
 
   await supabaseAdmin
     .from('decks')
-    .update({ mastery_pct: masteryPct })
+    .update({ mastery_pct: masteryPct, last_studied_at: new Date().toISOString() })
     .eq('id', deckId);
 
   const nextReview = new Date(Date.now() + NEXT_REVIEW_BY_CONFIDENCE[confidence]).toISOString();

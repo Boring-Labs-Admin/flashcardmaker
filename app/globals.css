@@ -393,8 +393,8 @@ textarea:focus { outline: none; border-color: var(--yellow-bolt); box-shadow: 0 
 .subject-grid-4 .subject-card span { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 .subject-grid-4 .subject-card b { font-family: var(--mono); font-size: 0.92rem; font-weight: 600; }
 .subject-grid-4 .subject-card small { font-family: var(--mono); font-size: 0.75rem; color: var(--mute); }
-@media (max-width: 980px) { .subject-grid-4 { grid-template-columns: repeat(2,1fr); } }
-@media (max-width: 480px) { .subject-grid-4 { grid-template-columns: 1fr; } }
+@media (max-width: 980px) { .subject-grid.subject-grid-4 { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 480px) { .subject-grid.subject-grid-4 { grid-template-columns: 1fr; } }
 
 /* ── CURRICULUM WIDE CARDS ─────────────────────────────── */
 .curric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.4rem; }

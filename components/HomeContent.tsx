@@ -2,9 +2,8 @@ import Link from 'next/link';
 import { Check, ArrowRight, Layers, Zap } from 'lucide-react';
 import HomePageClient from '@/components/HomePageClient';
 import PricingCards from '@/components/PricingCards';
-import ScrollReveal from '@/components/ScrollReveal';
-import StudyModesDemo from '@/components/StudyModesDemo';
-import WorksWithAnythingDemo from '@/components/WorksWithAnythingDemo';
+import { CreateArt, StudyArt, GroupsArt, PlanArt } from '@/components/FeatureIllustrations';
+import { FREE_AI_CARD_ALLOWANCE } from '@/lib/plans';
 import { SUBJECTS, CURRICULA } from '@/lib/subjects';
 import { getDecksBySubject, LIBRARY_DECKS } from '@/lib/library';
 
@@ -22,6 +21,53 @@ for (const deck of LIBRARY_DECKS) {
 const totalDeckCount = LIBRARY_DECKS.length;
 const LIBRARY_PREVIEW_SUBJECTS = ['Biology', 'Chemistry', 'History'];
 
+const FEATURES = [
+  {
+    eyebrow: 'Works with your notes',
+    heading: 'Drop in your material, get a deck back',
+    body: 'Lecture slides saved as PDF, a Word document or a photo of a handout: AI pulls out the key points and writes the cards.',
+    points: [
+      'PDF, Word, text files and images',
+      'Maths and science equations formatted with LaTeX',
+      'Edit any card, or type and import your own',
+    ],
+    art: <CreateArt />,
+  },
+  {
+    eyebrow: 'Study smarter',
+    heading: 'See the cards you find hard more often',
+    body: 'Save your deck to a free account, rate each answer from 1 to 5, and spaced repetition decides when each card comes back.',
+    points: [
+      'Confidence-based spaced repetition',
+      'Random mode for quick practice',
+      'A mastery score for every deck',
+    ],
+    art: <StudyArt />,
+  },
+  {
+    eyebrow: 'Flashcard Groups',
+    heading: 'Bring a whole course together',
+    body: 'Combine several decks into one group and follow your progress through each of them.',
+    points: [
+      'Progress and mastery deck by deck',
+      'Study one deck or the whole group',
+      'Jump back into recently studied decks',
+    ],
+    art: <GroupsArt />,
+  },
+  {
+    eyebrow: 'Exam planning',
+    heading: 'Keep your exam dates in sight',
+    body: 'Your dashboard shows what is coming up and how regularly you have been revising.',
+    points: [
+      'Exam calendar with your own notes',
+      'Daily study streak',
+      'Study history for the last 30 days',
+    ],
+    art: <PlanArt />,
+  },
+];
+
 export default function HomeContent() {
   return (
     <main>
@@ -31,59 +77,22 @@ export default function HomeContent() {
       {/* Static content — server-rendered for Google */}
       <div className="container">
 
-        <ScrollReveal>
-          <div className="subject-section">
-            <div className="feature-split">
-              <div className="feature-split-text">
-                <div className="eyebrow">Built to revise with</div>
-                <h3>One deck, three ways to study</h3>
-                <p>Different topics stick in different ways. Flip cards to test recall, scan a list to revise fast, or study with spaced repetition to find the gaps.</p>
-                <ul className="feat-list">
-                  {[
-                    'Flip cards one at a time to test recall',
-                    'Scan the whole deck as a list to revise fast',
-                    'Rate your confidence and let weak cards resurface sooner',
-                    'No account needed to get started',
-                  ].map(f => (
-                    <li key={f}><span className="tick"><Check size={14} strokeWidth={3} /></span>{f}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="fig">
-                <StudyModesDemo />
-              </div>
+        {FEATURES.map((f, i) => (
+          <section key={f.eyebrow} className={`hiw-feature${i % 2 === 1 ? ' hiw-feature-flip' : ''}`}>
+            <div className="hiw-text">
+              <div className="eyebrow">{f.eyebrow}</div>
+              <h2>{f.heading}</h2>
+              <p>{f.body}</p>
+              <ul>
+                {f.points.map(point => <li key={point}><Check size={16} strokeWidth={3} /> {point}</li>)}
+              </ul>
             </div>
-          </div>
-        </ScrollReveal>
-
-        <ScrollReveal>
-          <div
-            className="subject-section"
-            style={{ background: 'var(--bg)', marginLeft: 'calc(-50vw + 50%)', marginRight: 'calc(-50vw + 50%)', width: '100vw', padding: '4rem 0' }}
-          >
-            <div style={{ maxWidth: 1400, margin: '0 auto', padding: '0 1.5rem' }}>
-              <div className="feature-split rev">
-                <div className="fig">
-                  <WorksWithAnythingDemo />
-                </div>
-                <div className="feature-split-text">
-                  <div className="eyebrow">Works with anything</div>
-                  <h3>Whatever your notes look like, we read them</h3>
-                  <p>Lecture slides, a scanned handout, a photo of the whiteboard, a messy Word doc — drop it in and we&apos;ll pull out what matters. Equations and formulae come through properly formatted, too.</p>
-                  <ul className="feat-list">
-                    {[
-                      'PDF, Word (.docx), and images — JPG, PNG, HEIC and more',
-                      'Maths & science equations rendered cleanly with LaTeX',
-                      "Export to PDF or CSV once you've saved a free account",
-                    ].map(f => (
-                      <li key={f}><span className="tick"><Check size={14} strokeWidth={3} /></span>{f}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </ScrollReveal>
+            {f.art}
+          </section>
+        ))}
+        <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+          <Link href="/how-it-works" className="btn-ghost btn-lg">See everything you can do →</Link>
+        </div>
 
         <div className="subject-section" id="subjects" style={{ textAlign: 'center', borderTop: '1px solid var(--line)', paddingTop: '4rem' }}>
           <div className="eyebrow" style={{ justifyContent: 'center' }}>Flashcards by subject</div>
@@ -158,14 +167,14 @@ export default function HomeContent() {
         <div className="subject-section" style={{ textAlign: 'center' }}>
           <div className="eyebrow" style={{ justifyContent: 'center' }}>Pricing</div>
           <h2 className="section-title" style={{ fontSize: '2rem' }}>Start free. Upgrade when you need more.</h2>
-          <p className="section-subtitle">One free deck a day, no account needed. Go Plus when you want unlimited.</p>
+          <p className="section-subtitle">Try it without an account. A free account includes {FREE_AI_CARD_ALLOWANCE} AI-generated cards, and Plus makes them unlimited.</p>
           <PricingCards />
         </div>
 
         <div className="subject-section">
           <div className="final-cta">
-            <h2>Your next revision deck is two seconds away.</h2>
-            <p>Paste your notes, upload a PDF, or pick a topic — and start studying. No sign-up to try your first one.</p>
+            <h2>Your next revision deck is seconds away.</h2>
+            <p>Paste your notes or upload a file and start studying. No sign-up needed to try your first one.</p>
             <div className="final-cta-actions">
               <Link href="/#generator" className="btn-cta-light"><Zap size={16} /> Make my flashcards</Link>
               <Link href="/library" className="btn-cta-ghost">Browse the free library</Link>

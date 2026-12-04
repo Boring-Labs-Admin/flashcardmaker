@@ -6,19 +6,19 @@ const STEPS = [
     num: 1,
     icon: UploadCloud,
     title: 'Add your material',
-    body: 'Upload a PDF, Word doc or a photo of your notes — or just paste text. Got nothing to hand? Type a topic instead.',
+    body: 'Upload a PDF, Word doc or a photo of your notes — or just paste text. Plus members can also generate a deck from a topic.',
   },
   {
     num: 2,
     icon: Zap,
     title: 'AI writes the cards',
-    body: 'It reads your material and turns it into clean question-and-answer flashcards — including maths and equations — in a couple of seconds.',
+    body: 'It reads your material and turns it into clean question-and-answer flashcards — including maths and equations — in seconds.',
   },
   {
     num: 3,
     icon: BookOpen,
     title: 'Study with spaced repetition',
-    body: 'Flip through cards, switch to a list, or rate your confidence on each one and let the toughest cards resurface sooner. Save a free account and your decks are waiting next time.',
+    body: 'Save your deck to a free account, rate your confidence on each card and let the toughest ones resurface sooner. Your decks and progress are waiting next time.',
   },
 ];
 
@@ -30,7 +30,7 @@ export default function HowItWorksStrip() {
           <div className="eyebrow" style={{ justifyContent: 'center' }}>How it works</div>
         </div>
         <h2 className="section-title" style={{ fontSize: '2rem' }}>From notes to a finished deck in under a minute</h2>
-        <p className="section-subtitle">Three ways in, one result: a deck you can flip, list and study straight away.</p>
+        <p className="section-subtitle">Add your material, check your cards and start revising.</p>
         <ScrollReveal>
           <div className="features">
             {STEPS.map((s) => (

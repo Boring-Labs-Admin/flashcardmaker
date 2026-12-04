@@ -36,7 +36,7 @@ export default function Header({ title, subtitle, pill, breadcrumbLabel }: Heade
       </p>
       <div className="header-trust">
         <span><Check size={16} strokeWidth={2.5} /> PDFs, Word docs &amp; images</span>
-        <span><Check size={16} strokeWidth={2.5} /> Flip, list &amp; test modes</span>
+        <span><Check size={16} strokeWidth={2.5} /> Spaced repetition study</span>
         <span><Check size={16} strokeWidth={2.5} /> GCSE, A-Level &amp; beyond</span>
       </div>
       <div className="header-library-cta">

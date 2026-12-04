@@ -21,7 +21,7 @@ export default function ComparisonTable() {
             <td className="plus-col">Unlimited</td>
           </tr>
           <tr>
-            <td>Cards per deck</td>
+            <td>AI cards at a time</td>
             <td>Up to {ANONYMOUS_MAX_CARDS}</td>
             <td>Up to {MAX_CARDS_PER_DECK}</td>
             <td className="plus-col">Up to {MAX_CARDS_PER_DECK}</td>

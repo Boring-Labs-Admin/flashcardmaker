@@ -45,7 +45,9 @@ export default function AddDecksToSetModal({
 
         {available.length === 0 ? (
           <p className="modal-note" style={{ margin: '1rem 0' }}>
-            Every deck you have is already in this group. Create a new deck to add more.
+            {decks.length === 0
+              ? 'You don’t have any decks yet. Make one under Create Flashcards, then add it here.'
+              : 'Every deck you have is already in this group.'}
           </p>
         ) : (
           <div className="add-decks-list">

@@ -10,8 +10,7 @@ import MasteryRing from '@/components/MasteryRing';
 import ClassCoverIcon from '@/components/class/ClassCoverIcon';
 import StudyModeToggle, { getStoredStudyMode } from '@/components/class/StudyModeToggle';
 import DeckProgressRow from '@/components/class/DeckProgressRow';
-import MakeFlashcardsModal from '@/components/class/MakeFlashcardsModal';
-import CreateDeckModal from '@/components/class/CreateDeckModal';
+import DeleteGroupConfirm from '@/components/class/DeleteGroupConfirm';
 import AddDecksToSetModal from '@/components/class/AddDecksToSetModal';
 
 export default function GroupPage() {
@@ -27,8 +26,6 @@ export default function GroupPage() {
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
   const [studyMode, setStudyMode] = useState<StudyMode>('progressive');
-  const [showMakeFlashcards, setShowMakeFlashcards] = useState(false);
-  const [showCreateDeck, setShowCreateDeck] = useState(false);
   const [showAddDecks, setShowAddDecks] = useState(false);
 
   const loadDetail = useCallback(() => {
@@ -104,7 +101,7 @@ export default function GroupPage() {
   return (
     <div className="container">
       <div className="class-header">
-        <ClassCoverIcon coverColor={cls.cover_color} coverEmoji={cls.cover_emoji} size={100} />
+        <ClassCoverIcon coverColor={cls.cover_color} coverEmoji={cls.cover_emoji} size={80} />
         <div className="class-info">
           {isEditingTitle ? (
             <input
@@ -118,75 +115,57 @@ export default function GroupPage() {
           ) : (
             <h1 className="class-title">
               {cls.title}
-              <button className="class-title-edit" onClick={() => setIsEditingTitle(true)} aria-label="Rename group"><Pencil size={16} /></button>
+              <button className="class-title-edit" onClick={() => setIsEditingTitle(true)} title="Rename group" aria-label="Rename group"><Pencil size={18} /></button>
+              <button className="group-delete-icon" onClick={() => setConfirmRemove(true)} title="Delete group" aria-label="Delete group"><Trash2 size={18} /></button>
             </h1>
           )}
           <div className="class-attribution">
             Cards studied: <b>{cardsStudied} of {totalCards}</b>
-          </div>
-          <div className="class-actions">
-            <button className="btn deck-study-btn" onClick={handleStudyAll} disabled={totalCards === 0}>
-              <Zap size={15} /> Study
-            </button>
-            <button className="btn-outline" onClick={() => setConfirmRemove(true)}>
-              <Trash2 size={15} /> Delete group
-            </button>
           </div>
         </div>
         <MasteryRing pct={masteryPct} size={100} strokeWidth={8} showLabel />
       </div>
 
       {confirmRemove && (
-        <div className="class-more-confirm-overlay" onClick={() => setConfirmRemove(false)}>
-          <div className="class-more-confirm" onClick={e => e.stopPropagation()}>
-            <p>Delete this group? Your decks are kept, they just won&apos;t be grouped any more.</p>
-            <div className="class-more-confirm-actions">
-              <button className="btn-outline" onClick={() => setConfirmRemove(false)}>Cancel</button>
-              <button className="btn" onClick={() => { setConfirmRemove(false); handleRemove(); }}>Delete group</button>
-            </div>
-          </div>
-        </div>
+        <DeleteGroupConfirm
+          title={cls.title}
+          onConfirm={() => { setConfirmRemove(false); handleRemove(); }}
+          onCancel={() => setConfirmRemove(false)}
+        />
       )}
 
-      <>
-          <div className="decks-toolbar">
-            <StudyModeToggle classId={classId} mode={studyMode} onChange={setStudyMode} />
-            <span className="decks-toolbar-hint">Progressive uses spaced repetition. Random shuffles cards.</span>
-            <button className="btn-outline" style={{ marginLeft: 'auto' }} onClick={() => setShowAddDecks(true)}><Plus size={15} /> Add decks</button>
+      {decks.length === 0 ? (
+        <div className="group-empty">
+          <Layers size={56} strokeWidth={1.5} />
+          <h2>No decks in this group yet</h2>
+          <p>Pick the decks you want to keep together.</p>
+          <button className="group-add-btn" onClick={() => setShowAddDecks(true)}><Plus size={20} /> Add Decks</button>
+        </div>
+      ) : (
+        <>
+          <div className="group-add-row">
+            <button className="group-add-btn" onClick={() => setShowAddDecks(true)}><Plus size={20} /> Add Decks</button>
           </div>
 
-          {decks.length === 0 ? (
-            <div className="dashboard-empty">
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', color: 'var(--cobalt-blue)', opacity: 0.5 }}><Layers size={64} strokeWidth={1.5} /></div>
-              <h2 style={{ marginBottom: '0.5rem' }}>No decks in this group yet</h2>
-              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                <button className="btn" onClick={() => setShowMakeFlashcards(true)}><Plus size={15} /> Create a deck</button>
-                <button className="btn-outline" onClick={() => setShowAddDecks(true)}>Add existing decks</button>
-              </div>
-            </div>
-          ) : (
-            <div className="deck-progress-list">
-              {decks.map(deck => (
-                <DeckProgressRow
-                  key={deck.id}
-                  deck={deck}
-                  onStudy={() => handleStudyDeck(deck.id)}
-                  onRemove={() => handleRemoveDeck(deck.id)}
-                />
-              ))}
-              <button className="deck-progress-add" onClick={() => setShowMakeFlashcards(true)}>
-                <Plus size={16} /> Create New Deck
-              </button>
-            </div>
-          )}
-      </>
+          <div className="decks-toolbar">
+            <button className="btn-outline" onClick={handleStudyAll} disabled={totalCards === 0}>
+              <Zap size={15} /> Study group
+            </button>
+            <StudyModeToggle classId={classId} mode={studyMode} onChange={setStudyMode} />
+            <span className="decks-toolbar-hint">Progressive uses spaced repetition. Random shuffles cards.</span>
+          </div>
 
-      {showMakeFlashcards && (
-        <MakeFlashcardsModal
-          classId={classId}
-          onTypeManually={() => setShowCreateDeck(true)}
-          onClose={() => setShowMakeFlashcards(false)}
-        />
+          <div className="deck-progress-list">
+            {decks.map(deck => (
+              <DeckProgressRow
+                key={deck.id}
+                deck={deck}
+                onStudy={() => handleStudyDeck(deck.id)}
+                onRemove={() => handleRemoveDeck(deck.id)}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       {showAddDecks && (
@@ -197,13 +176,6 @@ export default function GroupPage() {
         />
       )}
 
-      {showCreateDeck && (
-        <CreateDeckModal
-          classId={classId}
-          onCreated={() => { setShowCreateDeck(false); loadDetail(); refetchClasses(); }}
-          onCancel={() => setShowCreateDeck(false)}
-        />
-      )}
     </div>
   );
 }

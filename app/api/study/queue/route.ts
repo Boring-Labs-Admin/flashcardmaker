@@ -1,6 +1,7 @@
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { Flashcard, StudyQueueCard } from '@/lib/types';
 
 // GET /api/study/queue?deckId=uuid — ordered CBR study queue for a session
@@ -28,11 +29,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Deck not found.' }, { status: 404 });
   }
 
-  const { data: confidenceRows, error: confError } = await supabase
+  const { data: confidenceRows, error: confError } = await fetchAllRows((from, to) => supabase
     .from('card_confidence')
     .select('card_index, confidence, next_review')
     .eq('user_id', session.user.id)
-    .eq('deck_id', deckId);
+    .eq('deck_id', deckId)
+    .order('id')
+    .range(from, to));
 
   if (confError) {
     return NextResponse.json({ error: confError.message }, { status: 500 });

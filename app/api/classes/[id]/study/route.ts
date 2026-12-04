@@ -1,6 +1,7 @@
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { Flashcard, StudyQueueCard } from '@/lib/types';
 
 // POST /api/classes/[id]/study — merged CBR (or shuffled) queue across every deck in the class
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     .single();
 
   if (classError || !cls) {
-    return NextResponse.json({ error: 'Class not found.' }, { status: 404 });
+    return NextResponse.json({ error: 'Group not found.' }, { status: 404 });
   }
 
   const { data: decks, error: deckError } = await supabase
@@ -49,11 +50,13 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   }
 
   const deckIds = decks.map(d => d.id);
-  const { data: confidenceRows, error: confError } = await supabase
+  const { data: confidenceRows, error: confError } = await fetchAllRows((from, to) => supabase
     .from('card_confidence')
     .select('deck_id, card_index, confidence, next_review')
     .eq('user_id', userId)
-    .in('deck_id', deckIds);
+    .in('deck_id', deckIds)
+    .order('id')
+    .range(from, to));
 
   if (confError) {
     return NextResponse.json({ error: confError.message }, { status: 500 });

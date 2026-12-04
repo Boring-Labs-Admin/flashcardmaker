@@ -18,7 +18,7 @@ function ClassStudyContent() {
   const mode = searchParams.get('mode') === 'random' ? 'random' : 'progressive';
 
   const [queue, setQueue] = useState<StudyQueueCard[] | null>(null);
-  const [classTitle, setClassTitle] = useState('Set');
+  const [classTitle, setClassTitle] = useState('Group');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [introSeen, setIntroSeen] = useState(true);
@@ -74,8 +74,8 @@ function ClassStudyContent() {
   if (error || !queue) {
     return (
       <div className="cbr-fullscreen-status">
-        <p>{error || 'This set has no cards to study.'}</p>
-        <Link href={`/dashboard/classes/${classId}`} className="btn-outline">← Back to set</Link>
+        <p>{error || 'This group has no cards to study.'}</p>
+        <Link href={`/dashboard/classes/${classId}`} className="btn-outline">← Back to group</Link>
       </div>
     );
   }
@@ -89,7 +89,7 @@ function ClassStudyContent() {
             Practise all cards anyway
           </Link>
         )}
-        <Link href={`/dashboard/classes/${classId}`} className="btn-outline">← Back to set</Link>
+        <Link href={`/dashboard/classes/${classId}`} className="btn-outline">← Back to group</Link>
       </div>
     );
   }

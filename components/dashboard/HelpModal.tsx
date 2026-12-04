@@ -11,7 +11,7 @@ const FAQS = [
   },
   {
     q: 'How do I save a deck?',
-    a: 'Decks you generate while logged in are saved to "Your Flashcards" automatically. You can rename, recolour, study or delete any saved deck from there.',
+    a: 'Decks you generate while logged in are saved to "Flashcard Decks" automatically. You can rename, recolour, study or delete any saved deck from there.',
   },
   {
     q: 'How many flashcards can I generate?',

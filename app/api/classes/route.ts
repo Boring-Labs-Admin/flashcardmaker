@@ -1,6 +1,7 @@
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import type { ClassPurpose, ClassRole, ClassSummary } from '@/lib/types';
 
 // GET /api/classes — all classes for the logged-in user, with deck/mastery summary
@@ -34,10 +35,12 @@ export async function GET() {
     return NextResponse.json({ error: deckError.message }, { status: 500 });
   }
 
-  const { data: confidenceRows } = await supabase
+  const { data: confidenceRows } = await fetchAllRows((from, to) => supabase
     .from('card_confidence')
     .select('deck_id')
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .order('id')
+    .range(from, to));
 
   const studiedCountByDeck = new Map<string, number>();
   (confidenceRows ?? []).forEach(row => {

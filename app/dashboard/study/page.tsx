@@ -91,7 +91,7 @@ function StudyPageContent() {
     return (
       <div className="cbr-fullscreen-status">
         <p>{error || 'This deck has no cards to study.'}</p>
-        <Link href="/dashboard/decks" className="btn-outline">← Back to Your Flashcards</Link>
+        <Link href="/dashboard/decks" className="btn-outline">← Back to Flashcard Decks</Link>
       </div>
     );
   }
@@ -102,7 +102,7 @@ function StudyPageContent() {
         <p>You&apos;re all caught up — no cards are due for review right now.</p>
         {nextDueAt && <p style={{ opacity: 0.7, fontSize: '0.9rem' }}>Your next cards are due {formatDueIn(nextDueAt)}.</p>}
         <button className="btn" onClick={() => setPractiseAll(true)}>Practise all cards anyway</button>
-        <Link href="/dashboard/decks" className="btn-outline">← Back to Your Flashcards</Link>
+        <Link href="/dashboard/decks" className="btn-outline">← Back to Flashcard Decks</Link>
       </div>
     );
   }

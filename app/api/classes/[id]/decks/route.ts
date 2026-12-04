@@ -35,7 +35,7 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
     .single();
 
   if (classError || !cls) {
-    return NextResponse.json({ error: 'Class not found.' }, { status: 404 });
+    return NextResponse.json({ error: 'Group not found.' }, { status: 404 });
   }
 
   const { data: deck, error: deckError } = await supabase

@@ -90,7 +90,6 @@ export default function DeckCard({ deck, onDelete, onStudy, onUpdate, sets }: De
       style={{ backgroundColor: bgColor }}
     >
       <div className="deck-card-top">
-        {deck.topic && <span className="deck-topic-badge">{deck.topic}</span>}
         <div className="deck-card-actions">
           <button
             className="deck-action-btn"
@@ -106,7 +105,7 @@ export default function DeckCard({ deck, onDelete, onStudy, onUpdate, sets }: De
             <button
               className="deck-action-btn"
               onClick={(e) => { e.stopPropagation(); setShowSetPicker(s => !s); setIsEditing(false); setShowColors(false); }}
-              title="Assign to a set"
+              title="Add to a group"
             ><FolderInput size={15} /></button>
           )}
           <button
@@ -124,10 +123,10 @@ export default function DeckCard({ deck, onDelete, onStudy, onUpdate, sets }: De
 
       {showSetPicker && sets && (
         <div className="deck-set-picker" onClick={e => e.stopPropagation()}>
-          <span className="deck-set-picker-label">Assign to a set</span>
+          <span className="deck-set-picker-label">Add to a group</span>
           <div className="deck-set-picker-list">
             {deck.class_id && (
-              <button className="deck-set-picker-item" onClick={e => handleAssignSet(e, null)}>Remove from set</button>
+              <button className="deck-set-picker-item" onClick={e => handleAssignSet(e, null)}>Remove from group</button>
             )}
             {sets.filter(s => s.id !== deck.class_id).map(s => (
               <button key={s.id} className="deck-set-picker-item" onClick={e => handleAssignSet(e, s.id)}>
@@ -135,7 +134,7 @@ export default function DeckCard({ deck, onDelete, onStudy, onUpdate, sets }: De
                 {s.title}
               </button>
             ))}
-            {sets.length === 0 && <p className="deck-set-picker-empty">No sets yet — create one first.</p>}
+            {sets.length === 0 && <p className="deck-set-picker-empty">No groups yet. Create one under Flashcard Groups.</p>}
           </div>
         </div>
       )}
@@ -191,7 +190,7 @@ export default function DeckCard({ deck, onDelete, onStudy, onUpdate, sets }: De
       </div>
 
       {parentSet && (
-        <div className="deck-set-tag" title={`In set: ${parentSet.title}`}>
+        <div className="deck-set-tag" title={`In group: ${parentSet.title}`}>
           <ClassCoverIcon coverColor={parentSet.cover_color} coverEmoji={parentSet.cover_emoji} size={16} />
           <span>{parentSet.title}</span>
         </div>

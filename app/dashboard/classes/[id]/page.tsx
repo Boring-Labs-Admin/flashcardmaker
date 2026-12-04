@@ -3,45 +3,33 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, Pencil, Zap, Plus, Layers } from 'lucide-react';
+import { Loader2, Pencil, Zap, Plus, Layers, Trash2 } from 'lucide-react';
 import { useDashboard } from '@/lib/dashboard-context';
 import { ClassDetail, StudyMode } from '@/lib/types';
 import MasteryRing from '@/components/MasteryRing';
 import ClassCoverIcon from '@/components/class/ClassCoverIcon';
-import ClassMoreMenu from '@/components/class/ClassMoreMenu';
 import StudyModeToggle, { getStoredStudyMode } from '@/components/class/StudyModeToggle';
 import DeckProgressRow from '@/components/class/DeckProgressRow';
 import MakeFlashcardsModal from '@/components/class/MakeFlashcardsModal';
 import CreateDeckModal from '@/components/class/CreateDeckModal';
 import AddDecksToSetModal from '@/components/class/AddDecksToSetModal';
 
-const PURPOSE_LABELS: Record<string, string> = {
-  job_skills: 'Job Skills',
-  foreign_languages: 'Foreign Languages',
-  professional_certification: 'Professional Certification',
-  standardised_test: 'Standardised Test',
-  school_university: 'School / University',
-  general: 'General Learning/Other',
-};
-
-export default function ClassOverviewPage() {
+export default function GroupPage() {
   const params = useParams();
   const router = useRouter();
   const classId = params.id as string;
-  const { planData, handleClassRemoved, refetchClasses } = useDashboard();
-  const isPlus = planData?.plan === 'plus';
+  const { handleClassRemoved, handleDeckUpdate, refetchClasses } = useDashboard();
 
   const [detail, setDetail] = useState<ClassDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'intro' | 'decks'>('decks');
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
   const [studyMode, setStudyMode] = useState<StudyMode>('progressive');
   const [showMakeFlashcards, setShowMakeFlashcards] = useState(false);
   const [showCreateDeck, setShowCreateDeck] = useState(false);
   const [showAddDecks, setShowAddDecks] = useState(false);
-  const [actionError, setActionError] = useState('');
 
   const loadDetail = useCallback(() => {
     setLoading(true);
@@ -52,7 +40,7 @@ export default function ClassOverviewPage() {
         setDetail(data);
         setTitleDraft(data.class.title);
       })
-      .catch(() => setError('Failed to load set.'))
+      .catch(() => setError('Failed to load group.'))
       .finally(() => setLoading(false));
   }, [classId]);
 
@@ -83,32 +71,17 @@ export default function ClassOverviewPage() {
     router.push(`/dashboard/study?deckId=${deckId}`);
   };
 
-  const handleDeleteDeck = async (deckId: string) => {
-    const res = await fetch(`/api/decks?id=${deckId}`, { method: 'DELETE' });
-    if (res.ok) { loadDetail(); refetchClasses(); }
-  };
-
-  const handleDuplicate = async () => {
-    setActionError('');
-    const res = await fetch(`/api/classes/${classId}/duplicate`, { method: 'POST' });
-    const data = await res.json();
-    if (!res.ok) { setActionError(data.error || 'Failed to duplicate set.'); return; }
-    refetchClasses();
-    router.push(`/dashboard/classes/${data.class.id}`);
-  };
-
-  const handleResetStats = async () => {
-    setActionError('');
-    const res = await fetch(`/api/classes/${classId}/reset-stats`, { method: 'POST' });
-    if (!res.ok) { const data = await res.json(); setActionError(data.error || 'Failed to reset stats.'); return; }
+  const handleRemoveDeck = async (deckId: string) => {
+    await handleDeckUpdate(deckId, { classId: null });
     loadDetail();
+    refetchClasses();
   };
 
   const handleRemove = async () => {
     const res = await fetch(`/api/classes/${classId}`, { method: 'DELETE' });
     if (res.ok) {
       handleClassRemoved(classId);
-      router.push('/dashboard/decks');
+      router.push('/dashboard/groups');
     }
   };
 
@@ -119,14 +92,14 @@ export default function ClassOverviewPage() {
   if (error || !detail) {
     return (
       <div className="container">
-        <p className="error-message">{error || 'Set not found.'}</p>
-        <Link href="/dashboard/decks" className="btn-outline">← Back to Your Flashcards</Link>
+        <p className="error-message">{error || 'Group not found.'}</p>
+        <Link href="/dashboard/groups" className="btn-outline">← Back to Flashcard Groups</Link>
       </div>
     );
   }
 
   const { class: cls, decks, totalCards, masteryPct } = detail;
-  const cardsStudied = decks.reduce((s, d) => s + d.cardsStudied, 0);
+  const cardsStudied = decks.reduce((s, d) => s + Math.min(d.cardsStudied, d.cardCount), 0);
 
   return (
     <div className="container">
@@ -145,56 +118,47 @@ export default function ClassOverviewPage() {
           ) : (
             <h1 className="class-title">
               {cls.title}
-              <button className="class-title-edit" onClick={() => setIsEditingTitle(true)} aria-label="Rename set"><Pencil size={16} /></button>
+              <button className="class-title-edit" onClick={() => setIsEditingTitle(true)} aria-label="Rename group"><Pencil size={16} /></button>
             </h1>
           )}
           <div className="class-attribution">
-            By: You · Cards Studied: <b>{cardsStudied} of {totalCards}</b>
+            Cards studied: <b>{cardsStudied} of {totalCards}</b>
           </div>
           <div className="class-actions">
             <button className="btn deck-study-btn" onClick={handleStudyAll} disabled={totalCards === 0}>
               <Zap size={15} /> Study
             </button>
-            <ClassMoreMenu
-              isPlusOrAdmin={isPlus}
-              onImportMakeFlashcards={() => setShowMakeFlashcards(true)}
-              onDuplicate={handleDuplicate}
-              onResetStats={handleResetStats}
-              onRemove={handleRemove}
-              onRequireUpgrade={() => router.push('/pricing')}
-            />
+            <button className="btn-outline" onClick={() => setConfirmRemove(true)}>
+              <Trash2 size={15} /> Delete group
+            </button>
           </div>
-          {actionError && <div className="error-message">{actionError}</div>}
         </div>
         <MasteryRing pct={masteryPct} size={100} strokeWidth={8} showLabel />
       </div>
 
-      <div className="class-tabs">
-        <button className={`class-tab${tab === 'intro' ? ' active' : ''}`} onClick={() => setTab('intro')}>Intro</button>
-        <button className={`class-tab${tab === 'decks' ? ' active' : ''}`} onClick={() => setTab('decks')}>Decks ({decks.length})</button>
-      </div>
-
-      {tab === 'intro' && (
-        <div className="class-intro-tab">
-          <h4>Purpose</h4>
-          <p>{cls.purpose ? PURPOSE_LABELS[cls.purpose] : 'Not set'}</p>
-          <h4>Description</h4>
-          <p>{cls.description || 'No description yet.'}</p>
+      {confirmRemove && (
+        <div className="class-more-confirm-overlay" onClick={() => setConfirmRemove(false)}>
+          <div className="class-more-confirm" onClick={e => e.stopPropagation()}>
+            <p>Delete this group? Your decks are kept, they just won&apos;t be grouped any more.</p>
+            <div className="class-more-confirm-actions">
+              <button className="btn-outline" onClick={() => setConfirmRemove(false)}>Cancel</button>
+              <button className="btn" onClick={() => { setConfirmRemove(false); handleRemove(); }}>Delete group</button>
+            </div>
+          </div>
         </div>
       )}
 
-      {tab === 'decks' && (
-        <>
+      <>
           <div className="decks-toolbar">
             <StudyModeToggle classId={classId} mode={studyMode} onChange={setStudyMode} />
             <span className="decks-toolbar-hint">Progressive uses spaced repetition. Random shuffles cards.</span>
-            <button className="btn-outline" style={{ marginLeft: 'auto' }} onClick={() => setShowAddDecks(true)}><Plus size={15} /> Add existing decks</button>
+            <button className="btn-outline" style={{ marginLeft: 'auto' }} onClick={() => setShowAddDecks(true)}><Plus size={15} /> Add decks</button>
           </div>
 
           {decks.length === 0 ? (
             <div className="dashboard-empty">
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', color: 'var(--cobalt-blue)', opacity: 0.5 }}><Layers size={64} strokeWidth={1.5} /></div>
-              <h2 style={{ marginBottom: '0.5rem' }}>No decks in this set yet</h2>
+              <h2 style={{ marginBottom: '0.5rem' }}>No decks in this group yet</h2>
               <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <button className="btn" onClick={() => setShowMakeFlashcards(true)}><Plus size={15} /> Create a deck</button>
                 <button className="btn-outline" onClick={() => setShowAddDecks(true)}>Add existing decks</button>
@@ -207,7 +171,7 @@ export default function ClassOverviewPage() {
                   key={deck.id}
                   deck={deck}
                   onStudy={() => handleStudyDeck(deck.id)}
-                  onDelete={() => handleDeleteDeck(deck.id)}
+                  onRemove={() => handleRemoveDeck(deck.id)}
                 />
               ))}
               <button className="deck-progress-add" onClick={() => setShowMakeFlashcards(true)}>
@@ -215,8 +179,7 @@ export default function ClassOverviewPage() {
               </button>
             </div>
           )}
-        </>
-      )}
+      </>
 
       {showMakeFlashcards && (
         <MakeFlashcardsModal

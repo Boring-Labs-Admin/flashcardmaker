@@ -17,15 +17,14 @@ export function getMasteryColour(pct: number): string {
 export default function DeckProgressRow({
   deck,
   onStudy,
-  onDelete,
+  onRemove,
 }: {
   deck: ClassDeckSummary;
   onStudy: () => void;
-  onDelete: () => void;
+  onRemove: () => void;
 }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const color = getMasteryColour(deck.masteryPct);
 
   return (
@@ -38,29 +37,19 @@ export default function DeckProgressRow({
         <button className="deck-progress-name deck-progress-name-link" onClick={() => router.push(`/dashboard/decks/${deck.id}/edit`)}>
           {deck.title}
         </button>
-        <span className="deck-progress-count">{deck.cardsStudied} of {deck.cardCount} unique cards studied</span>
+        <span className="deck-progress-count">{Math.min(deck.cardsStudied, deck.cardCount)} of {deck.cardCount} cards studied</span>
         <div className="deck-progress-track">
           <div className="deck-progress-fill" style={{ width: `${Math.min(100, deck.masteryPct)}%`, background: color }} />
         </div>
       </div>
       <div className="deck-progress-menu-wrap">
-        {confirmDelete ? (
-          <div className="deck-progress-confirm">
-            <span>Delete?</span>
-            <button onClick={() => { setConfirmDelete(false); onDelete(); }}>Yes</button>
-            <button onClick={() => setConfirmDelete(false)}>No</button>
+        <button className="deck-progress-menu-btn" onClick={() => setMenuOpen(o => !o)} aria-label="Deck options">
+          <MoreHorizontal size={18} />
+        </button>
+        {menuOpen && (
+          <div className="deck-progress-menu">
+            <button onClick={() => { setMenuOpen(false); onRemove(); }}>Remove from group</button>
           </div>
-        ) : (
-          <>
-            <button className="deck-progress-menu-btn" onClick={() => setMenuOpen(o => !o)} aria-label="Deck options">
-              <MoreHorizontal size={18} />
-            </button>
-            {menuOpen && (
-              <div className="deck-progress-menu">
-                <button className="danger" onClick={() => { setMenuOpen(false); setConfirmDelete(true); }}>Delete</button>
-              </div>
-            )}
-          </>
         )}
       </div>
       <button className="deck-progress-play" onClick={onStudy} aria-label={`Study ${deck.title}`}>

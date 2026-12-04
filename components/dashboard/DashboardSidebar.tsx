@@ -3,19 +3,18 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Zap, Layers, CalendarDays, Library, Sparkles, Settings, HelpCircle, LogOut, Menu, X, Flame, BarChart3, Plus } from 'lucide-react';
+import { Zap, Layers, CalendarDays, Library, Sparkles, Settings, HelpCircle, LogOut, Menu, X, Flame, BarChart3, FolderOpen } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { useDashboard } from '@/lib/dashboard-context';
 import { UserStats } from '@/lib/types';
 import StudyHistoryChart from './StudyHistoryChart';
-import ClassListItem from '@/components/class/ClassListItem';
-import ClassCreationFlow from '@/components/class/ClassCreationFlow';
 
 import { STATS_CACHE_KEY, STATS_CACHE_TTL_MS } from '@/lib/statsCache';
 
 const NAV_ITEMS = [
   { label: 'Create Flashcards', href: '/dashboard', icon: Zap },
-  { label: 'Your Flashcards', href: '/dashboard/decks', icon: Layers },
+  { label: 'Flashcard Decks', href: '/dashboard/decks', icon: Layers },
+  { label: 'Flashcard Groups', href: '/dashboard/groups', icon: FolderOpen },
   { label: 'Exam Calendar', href: '/dashboard/exam-calendar', icon: CalendarDays },
   { label: 'Free Library', href: '/dashboard/library', icon: Library },
 ];
@@ -26,7 +25,8 @@ function SidebarLinks({ pathname, onNavigate }: { pathname: string; onNavigate?:
       {NAV_ITEMS.map((item) => {
         const isActive = item.href === '/dashboard'
           ? pathname === '/dashboard'
-          : pathname.startsWith(item.href);
+          // A single group's page lives under /dashboard/classes.
+          : pathname.startsWith(item.href) || (item.href === '/dashboard/groups' && pathname.startsWith('/dashboard/classes'));
         const Icon = item.icon;
         return (
           <Link
@@ -46,14 +46,13 @@ function SidebarLinks({ pathname, onNavigate }: { pathname: string; onNavigate?:
 
 export default function DashboardSidebar() {
   const { user, signOut } = useAuth();
-  const { setUpgradeOpen, setSettingsOpen, setSettingsTab, setHelpOpen, classes, handleClassCreated } = useDashboard();
+  const { setUpgradeOpen, setSettingsOpen, setSettingsTab, setHelpOpen } = useDashboard();
   const pathname = usePathname();
   const router = useRouter();
   const [isUserMenuOpen, setUserMenuOpen] = useState(false);
   const [isMobileOpen, setMobileOpen] = useState(false);
   const [stats, setStats] = useState<UserStats | null>(null);
   const [showHistoryChart, setShowHistoryChart] = useState(false);
-  const [showCreateClass, setShowCreateClass] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -132,20 +131,6 @@ export default function DashboardSidebar() {
 
         <SidebarLinks pathname={pathname} onNavigate={() => setMobileOpen(false)} />
 
-        {classes.length > 0 && (
-          <div className="sidebar-class-section">
-            <div className="sidebar-class-section-title">My Flashcards ({classes.length} set{classes.length === 1 ? '' : 's'})</div>
-            <div className="sidebar-class-list">
-              {classes.map(cls => (
-                <ClassListItem key={cls.id} cls={cls} onNavigate={() => setMobileOpen(false)} />
-              ))}
-            </div>
-            <button className="sidebar-add-class-btn" onClick={() => setShowCreateClass(true)}>
-              <Plus size={15} /> Add New Set
-            </button>
-          </div>
-        )}
-
         <div className="dashboard-sidebar-user">
           {isUserMenuOpen && (
             <div className="dashboard-user-menu">
@@ -172,13 +157,6 @@ export default function DashboardSidebar() {
       </aside>
 
       {showHistoryChart && <StudyHistoryChart onClose={() => setShowHistoryChart(false)} />}
-
-      {showCreateClass && (
-        <ClassCreationFlow
-          onComplete={(cls) => { handleClassCreated(cls); setShowCreateClass(false); router.push(`/dashboard/classes/${cls.id}`); }}
-          onCancel={() => setShowCreateClass(false)}
-        />
-      )}
     </>
   );
 }

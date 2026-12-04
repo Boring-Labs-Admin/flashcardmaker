@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react';
 import { X, Check } from 'lucide-react';
 import { useDashboard } from '@/lib/dashboard-context';
 
-// Lets the user pick existing decks to put into a Set. A deck belongs to at most one Set,
-// so decks already in a different Set are shown with a "moves from" note rather than hidden.
+// Lets the user pick existing decks to put into a group. A deck belongs to at most one group,
+// so decks already in a different group are shown with a "moves from" note rather than hidden.
 export default function AddDecksToSetModal({
   classId,
   onDone,
@@ -41,11 +41,11 @@ export default function AddDecksToSetModal({
     <div className="modal-overlay active" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <button className="modal-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
-        <div className="modal-title">Add decks to this set</div>
+        <div className="modal-title">Add decks to this group</div>
 
         {available.length === 0 ? (
           <p className="modal-note" style={{ margin: '1rem 0' }}>
-            Every deck you have is already in this set. Create a new deck to add more.
+            Every deck you have is already in this group. Create a new deck to add more.
           </p>
         ) : (
           <div className="add-decks-list">

@@ -6,30 +6,27 @@ import { Loader2, Layers, Plus } from 'lucide-react';
 import { Deck } from '@/lib/types';
 import { useDashboard } from '@/lib/dashboard-context';
 import DeckCard from '@/components/DeckCard';
-import ClassCard from '@/components/class/ClassCard';
-import ClassCreationFlow from '@/components/class/ClassCreationFlow';
 import OnboardingModal, { ONBOARDING_MODAL_SEEN_KEY } from '@/components/class/OnboardingModal';
 
-export default function YourFlashcardsPage() {
+export default function FlashcardDecksPage() {
   const router = useRouter();
   const {
     decks, fetching, deleteError, handleDelete, handleDeckUpdate,
-    classes, classesFetching, handleClassCreated,
+    classes, classesFetching,
   } = useDashboard();
 
-  const [showCreateClass, setShowCreateClass] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   const ready = !fetching && !classesFetching;
 
   useEffect(() => {
     if (!ready) return;
-    if (classes.length === 0 && decks.length === 0) {
+    if (decks.length === 0) {
       if (typeof window !== 'undefined' && localStorage.getItem(ONBOARDING_MODAL_SEEN_KEY) !== 'true') {
         setShowOnboarding(true);
       }
     }
-  }, [ready, classes.length, decks.length]);
+  }, [ready, decks.length]);
 
   const dismissOnboarding = () => {
     localStorage.setItem(ONBOARDING_MODAL_SEEN_KEY, 'true');
@@ -44,9 +41,9 @@ export default function YourFlashcardsPage() {
   return (
     <div className="container">
       <div style={{ marginBottom: '2rem' }}>
-        <h1 className="dashboard-page-title">Your Flashcards</h1>
+        <h1 className="dashboard-page-title">Flashcard Decks</h1>
         <p className="dashboard-page-subtitle">
-          {fetching ? 'Loading your decks...' : `${classes.length} set${classes.length !== 1 ? 's' : ''} · ${decks.length} deck${decks.length !== 1 ? 's' : ''}`}
+          {fetching ? 'Loading your decks...' : `${decks.length} deck${decks.length !== 1 ? 's' : ''}`}
         </p>
       </div>
 
@@ -59,7 +56,7 @@ export default function YourFlashcardsPage() {
         </div>
       ) : (
         <>
-          {classes.length === 0 && decks.length === 0 ? (
+          {decks.length === 0 ? (
             <div className="dashboard-empty">
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem', color: 'var(--cobalt-blue)', opacity: 0.5 }}><Layers size={64} strokeWidth={1.5} /></div>
               <h2 style={{ marginBottom: '0.5rem' }}>No decks saved yet</h2>
@@ -67,37 +64,17 @@ export default function YourFlashcardsPage() {
               <button className="btn-outline" onClick={() => router.push('/dashboard')}><Plus size={15} /> Create Deck</button>
             </div>
           ) : (
-            <>
-              <section style={{ marginBottom: '2.5rem' }}>
-                <div className="section-row-header">
-                  <h2 className="section-row-title">Decks</h2>
-                  <button className="btn-outline" onClick={() => router.push('/dashboard')}><Plus size={15} /> Create Deck</button>
-                </div>
-                {decks.length > 0 ? (
-                  <div className="deck-grid">
-                    {decks.map(deck => (
-                      <DeckCard key={deck.id} deck={deck} onDelete={handleDelete} onStudy={handleStudy} onUpdate={handleDeckUpdate} sets={classes} />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="section-empty-hint">No decks yet. Create one to start studying.</p>
-                )}
-              </section>
-
-              <section>
-                <div className="section-row-header">
-                  <h2 className="section-row-title">Sets</h2>
-                  <button className="btn-outline" onClick={() => setShowCreateClass(true)}><Plus size={15} /> Add New Set</button>
-                </div>
-                {classes.length > 0 ? (
-                  <div className="class-grid">
-                    {classes.map(cls => <ClassCard key={cls.id} cls={cls} />)}
-                  </div>
-                ) : (
-                  <p className="section-empty-hint">A Set groups several decks so you can study them together.</p>
-                )}
-              </section>
-            </>
+            <section>
+              <div className="section-row-header">
+                <h2 className="section-row-title">Decks</h2>
+                <button className="btn-outline" onClick={() => router.push('/dashboard')}><Plus size={15} /> Create Deck</button>
+              </div>
+              <div className="deck-grid">
+                {decks.map(deck => (
+                  <DeckCard key={deck.id} deck={deck} onDelete={handleDelete} onStudy={handleStudy} onUpdate={handleDeckUpdate} sets={classes} />
+                ))}
+              </div>
+            </section>
           )}
         </>
       )}
@@ -105,16 +82,9 @@ export default function YourFlashcardsPage() {
       {showOnboarding && (
         <OnboardingModal
           onFindFlashcards={() => { dismissOnboarding(); router.push('/library'); }}
-          onMakeFlashcards={() => { dismissOnboarding(); setShowCreateClass(true); }}
+          onMakeFlashcards={() => { dismissOnboarding(); router.push('/dashboard'); }}
           onJustGetSmarter={() => { dismissOnboarding(); router.push('/library'); }}
           onClose={dismissOnboarding}
-        />
-      )}
-
-      {showCreateClass && (
-        <ClassCreationFlow
-          onComplete={(cls) => { handleClassCreated(cls); setShowCreateClass(false); router.push(`/dashboard/classes/${cls.id}`); }}
-          onCancel={() => setShowCreateClass(false)}
         />
       )}
     </div>

@@ -185,7 +185,7 @@ export default function CardEditorPage() {
     return (
       <div className="container">
         <p className="error-message">Deck not found.</p>
-        <Link href="/dashboard/decks" className="btn-outline">← Back to Your Flashcards</Link>
+        <Link href="/dashboard/decks" className="btn-outline">← Back to Flashcard Decks</Link>
       </div>
     );
   }

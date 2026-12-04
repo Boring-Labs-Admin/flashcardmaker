@@ -36,6 +36,7 @@ const SUPPORTED_INLINE_MIME_TYPES = new Set([
 ]);
 
 const PLUS_REQUESTS_PER_MINUTE = 10;
+const PLUS_HOMEPAGE_CARDS = 60;
 const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20MB total base64 payload
 
 interface GenerateContext {
@@ -288,8 +289,10 @@ async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promi
 
   const contents: string[] = Array.isArray(rawContent) ? rawContent : [rawContent];
 
-  // How many cards to make: the user's "up to" choice, clamped to what their plan allows.
-  const requested = Math.round(Number(requestedCards)) || DEFAULT_CARD_COUNT;
+  // How many cards to make. The dashboard sends the user's "up to" choice; the homepage generator
+  // sends nothing and keeps its fixed deck size. Either way it is clamped to what the plan allows.
+  const chosenCount = Math.round(Number(requestedCards)) || 0;
+  const requested = chosenCount || (isPlus ? PLUS_HOMEPAGE_CARDS : DEFAULT_CARD_COUNT);
   let cardLimit = Math.min(maxCards, Math.max(MIN_CARD_COUNT, requested));
 
   if (allowanceUserId) {
@@ -356,12 +359,13 @@ async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promi
 
     // A vague "generate as many as the content supports" instruction measurably caused the model to
     // stop early (verified in testing) — anchoring it on a concrete number recovers full coverage.
-    // ~110 chars of dense study notes tends to support one single-fact flashcard. With files the
-    // text length isn't known until Gemini parses them, so aim for what the user asked for.
+    // ~110 chars of dense study notes tends to support one single-fact flashcard. File text length
+    // isn't known until Gemini parses it: aim for the user's choice, else a flat per-file estimate.
     const textCharCount = textChunks.reduce((sum, t) => sum + t.length, 0);
-    const estimatedTarget = fileParts.length > 0
+    const estimatedCharCount = textCharCount + fileParts.length * 1500;
+    const estimatedTarget = fileParts.length > 0 && chosenCount
       ? cardLimit
-      : Math.min(cardLimit, Math.max(8, Math.round(textCharCount / 110)));
+      : Math.min(cardLimit, Math.max(8, Math.round(estimatedCharCount / 110)));
     targetLine = `- Aim for approximately ${estimatedTarget} distinct flashcards — do not stop early or consolidate facts together just to produce a shorter deck. Never exceed ${cardLimit}. If the content holds more facts than that, pick the most important ones from across the whole of the material, not just the beginning. If the content is genuinely too brief to support that many distinct facts, it's fine to return fewer.`;
 
     if (fileParts.length > 0) {

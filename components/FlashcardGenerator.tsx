@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import posthog from 'posthog-js';
 import { loginUrl } from '@/lib/loginUrl';
@@ -45,8 +45,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
   const [limitHit, setLimitHit] = useState<LimitReason | null>(null);
   const [charsOver, setCharsOver] = useState<number>(0);
   const [charLimit, setCharLimit] = useState<number>(PLANS.free.charLimit);
-  const [planData, setPlanData] = useState<UserPlanData | null>(null);
-  const isPlusUser = !!planData && !planData.anonymous && planData.plan === 'plus';
+  const [isPlusUser, setIsPlusUser] = useState(false);
   const inputRef = useRef<InputSectionHandle>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('single');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -62,18 +61,16 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
     setIsModalOpen(true);
   });
 
-  const refreshPlan = useCallback(() => {
+  useEffect(() => {
     fetch('/api/user/plan')
       .then(r => r.json())
       .then((data: UserPlanData) => {
         const plan = data.anonymous ? 'free' : data.plan;
         setCharLimit(PLANS[plan].charLimit);
-        setPlanData(data);
+        setIsPlusUser(!data.anonymous && data.plan === 'plus');
       })
       .catch(() => {}); // silently fail — default free limit already set
   }, []);
-
-  useEffect(() => { refreshPlan(); }, [refreshPlan]);
 
   useEffect(() => {
     if (flashcards.length === 0 || savedDeck) return;
@@ -107,7 +104,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
     onModeChange?.(isLoading || flashcards.length > 0);
   }, [isLoading, flashcards.length, onModeChange]);
 
-  const handleSubmit = async (content: string | string[], cardCount: number) => {
+  const handleSubmit = async (content: string | string[]) => {
     posthog.capture('generate_clicked', { mode: 'content' });
     setIsLoading(true);
     setError(null);
@@ -118,10 +115,9 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content, topic, cardCount }),
+        body: JSON.stringify({ content, topic }),
       });
       const data = await response.json();
-      refreshPlan(); // the free AI card allowance may have changed
       if (!response.ok) {
         // Other 429s (e.g. the short cooldown between decks) just show their message.
         if (response.status === 429 && (data.anonymous || data.limitReason === 'ai_cards')) {
@@ -166,7 +162,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
     }
   };
 
-  const handlePromptSubmit = async (prompt: string, cardCount: number) => {
+  const handlePromptSubmit = async (prompt: string) => {
     posthog.capture('generate_clicked', { mode: 'prompt' });
     setIsLoading(true);
     setError(null);
@@ -177,7 +173,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: '', topic: prompt, generationMode: 'prompt', cardCount }),
+        body: JSON.stringify({ content: '', topic: prompt, generationMode: 'prompt' }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -393,7 +389,6 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
         charLimit={charLimit}
         isPlusUser={isPlusUser}
         isLoggedIn={!!user}
-        planData={planData}
         initialTab={initialTab}
       />
 

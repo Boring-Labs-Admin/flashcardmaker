@@ -44,7 +44,6 @@ export default function CardCountSlider({ value, onChange, planData }: CardCount
       />
       <p className="card-count-note">
         AI may make fewer if your material doesn&apos;t support that many.
-        {anonymous && ` Sign up free for decks of up to 100 cards.`}
         {remaining !== null && ` ${remaining} of ${FREE_AI_CARD_ALLOWANCE} free AI cards left.`}
       </p>
     </div>

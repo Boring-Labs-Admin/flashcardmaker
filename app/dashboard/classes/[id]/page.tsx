@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, Pencil, Zap, Plus, Layers, Trash2 } from 'lucide-react';
+import { Loader2, Pencil, Zap, Plus, Layers, Trash2, ArrowLeft } from 'lucide-react';
 import { useDashboard } from '@/lib/dashboard-context';
 import { ClassDetail, StudyMode } from '@/lib/types';
 import MasteryRing from '@/components/MasteryRing';
@@ -100,6 +100,8 @@ export default function GroupPage() {
 
   return (
     <div className="container">
+      <Link href="/dashboard/groups" className="page-back"><ArrowLeft size={15} /> Back to Groups</Link>
+
       <div className="class-header">
         <ClassCoverIcon coverColor={cls.cover_color} coverEmoji={cls.cover_emoji} size={80} />
         <div className="class-info">

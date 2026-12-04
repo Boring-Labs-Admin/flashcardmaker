@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, Plus, List, Zap } from 'lucide-react';
+import { Loader2, Plus, List, Zap, ArrowLeft } from 'lucide-react';
 import { useDashboard } from '@/lib/dashboard-context';
 import { CardEditorProvider, useCardEditor } from '@/components/editor/CardEditorProvider';
 import CardRow from '@/components/editor/CardRow';
@@ -85,9 +85,10 @@ function EditorContent({ classTitle }: { classTitle: string | null }) {
 
   return (
     <div className="container editor-container">
+      <Link href="/dashboard/decks" className="page-back"><ArrowLeft size={15} /> Back to Decks</Link>
+
       <div className="editor-topbar">
         <div className="editor-breadcrumb">
-          <button className="editor-back" onClick={() => router.back()}>←</button>
           {classTitle && <span>{classTitle}</span>}
           <span className="editor-deck-title">{deckTitle}</span>
         </div>

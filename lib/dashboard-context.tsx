@@ -19,6 +19,7 @@ interface DashboardContextType {
   handleClassCreated: (cls: ClassSummary) => void;
   handleClassRemoved: (id: string) => void;
   planData: UserPlanData | null;
+  refreshPlan: () => void;
   paymentSuccess: boolean;
   dismissPaymentSuccess: () => void;
   checkoutLoading: string | null;
@@ -62,6 +63,13 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const [isSettingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('account');
   const [isHelpOpen, setHelpOpen] = useState(false);
+
+  const refreshPlan = useCallback(() => {
+    fetch('/api/user/plan')
+      .then(r => r.json())
+      .then(data => { if (!data.anonymous) setPlanData(data); })
+      .catch(() => {});
+  }, []);
 
   // Detect ?payment=success after returning from Stripe Checkout
   useEffect(() => {
@@ -232,6 +240,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       handleClassCreated,
       handleClassRemoved,
       planData,
+      refreshPlan,
       paymentSuccess,
       dismissPaymentSuccess: () => setPaymentSuccess(false),
       checkoutLoading,

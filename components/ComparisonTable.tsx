@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { PLANS } from '@/lib/plans';
+import { PLANS, ANONYMOUS_MAX_CARDS, FREE_AI_CARD_ALLOWANCE, MAX_CARDS_PER_DECK } from '@/lib/plans';
 
 export default function ComparisonTable() {
   return (
@@ -15,16 +15,16 @@ export default function ComparisonTable() {
         </thead>
         <tbody>
           <tr>
-            <td>Generations</td>
-            <td>1 / day</td>
-            <td>1 / day, banks to {PLANS.free.maxBanked}</td>
+            <td>AI-generated cards</td>
+            <td>Daily limit</td>
+            <td>{FREE_AI_CARD_ALLOWANCE} in total</td>
             <td className="plus-col">Unlimited</td>
           </tr>
           <tr>
             <td>Cards per deck</td>
-            <td>{PLANS.free.cardLimit}</td>
-            <td>{PLANS.free.cardLimit}</td>
-            <td className="plus-col">{PLANS.plus.cardLimit}</td>
+            <td>Up to {ANONYMOUS_MAX_CARDS}</td>
+            <td>Up to {MAX_CARDS_PER_DECK}</td>
+            <td className="plus-col">Up to {MAX_CARDS_PER_DECK}</td>
           </tr>
           <tr>
             <td>Character input</td>

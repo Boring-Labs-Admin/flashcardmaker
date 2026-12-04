@@ -13,7 +13,7 @@ const BENEFITS = [
   'Study mode that remembers what you know and what to revise next',
   'Track your daily streak and exam dates',
   'Download your decks as PDF or CSV',
-  'Bank up to 5 free generations',
+  '200 free AI-generated cards, up to 100 per deck',
 ];
 
 // Shown once per visit to logged-out users who have been looking at a generated deck for a while.

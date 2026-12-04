@@ -15,11 +15,11 @@ const FAQS = [
   },
   {
     q: 'How many flashcards can I generate?',
-    a: 'Free accounts get 1 generation per day (banking up to 5 unused) with up to 30 cards per deck. Plus accounts get unlimited generations with up to 60 cards per deck.',
+    a: 'Pasting, uploading and topic generation use AI. Free accounts get 200 AI-generated cards in total, up to 100 per deck; cards you type or import yourself are unlimited. Plus accounts get unlimited AI-generated cards.',
   },
   {
     q: "What's the difference between Free and Plus?",
-    a: 'Plus adds unlimited generations, AI topic generation (no notes needed), 60 cards per deck, a 100,000 character input limit, up to 20 files per generation, and priority processing speed. See "Upgrade Plan" in the user menu for full details.',
+    a: 'Plus adds unlimited AI-generated cards, AI topic generation (no notes needed), a 100,000 character input limit, up to 20 files per generation, and priority processing speed. See "Upgrade Plan" in the user menu for full details.',
   },
   {
     q: 'How do I study a deck?',

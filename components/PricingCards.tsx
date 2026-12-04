@@ -5,20 +5,20 @@ import { Check, Zap } from 'lucide-react';
 import PricingCheckoutButtons from '@/components/PricingCheckoutButtons';
 import PricingSignUpButton from '@/components/PricingSignUpButton';
 import { LOWEST_PER_MONTH, MONTHLY_PRICE } from '@/lib/pricing';
+import { FREE_AI_CARD_ALLOWANCE, MAX_CARDS_PER_DECK } from '@/lib/plans';
 
 const FREE_FEATURES = [
-  '1 free generation per day',
-  'Banks up to 5 unused generations',
-  'Up to 30 cards per deck',
+  `${FREE_AI_CARD_ALLOWANCE} AI-generated cards (paste or upload)`,
+  `Up to ${MAX_CARDS_PER_DECK} cards per AI deck`,
+  'Unlimited cards you type or import yourself',
   'Save decks to your Flashboard',
   'Flip, list & test study modes',
   'Download decks as PDF',
 ];
 
 export const PLUS_FEATURES: ReactNode[] = [
-  <span key="unlimited"><b>Unlimited</b> generations</span>,
+  <span key="unlimited"><b>Unlimited</b> AI-generated cards</span>,
   <span key="topic">Generate decks from <b>any topic</b> with AI</span>,
-  <span key="cards">Up to <b>60 cards</b> per deck</span>,
   '100,000 character input',
   'Up to 20 files per generation',
   'Priority generation speed',

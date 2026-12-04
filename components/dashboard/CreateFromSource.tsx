@@ -4,7 +4,8 @@ import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UploadCloud, FileText, X, Zap } from 'lucide-react';
 import { useDashboard } from '@/lib/dashboard-context';
-import { PLANS } from '@/lib/plans';
+import { PLANS, DEFAULT_CARD_COUNT, FREE_AI_CARD_ALLOWANCE, maxCardsFor } from '@/lib/plans';
+import CardCountSlider from '@/components/CardCountSlider';
 import { readFile, UploadedFile } from '@/components/InputSection';
 import { MAX_PAYLOAD_BYTES } from '@/lib/imageCompression';
 import GeneratingLoader from '@/components/GeneratingLoader';
@@ -15,8 +16,8 @@ const MIN_PASTE_CHARS = 150;
 const TOPIC_CHIPS = ['Photosynthesis', 'The French Revolution', 'Algebra basics'];
 
 const COPY: Record<CreateSourceMode, { title: string; note: string }> = {
-  paste: { title: 'Paste your notes', note: 'Paste a big batch of text and we’ll turn it into flashcards.' },
-  upload: { title: 'Upload documents', note: 'Add PDFs, Word docs, text files or photos of your notes.' },
+  paste: { title: 'Paste your notes', note: 'Paste a big batch of text and AI will turn it into flashcards.' },
+  upload: { title: 'Upload documents', note: 'AI reads your PDFs, Word docs, text files or photos of notes and writes the cards.' },
   topic: { title: 'Generate with AI', note: 'Tell us what you’re studying and AI will write the deck for you.' },
 };
 
@@ -24,7 +25,7 @@ const COPY: Record<CreateSourceMode, { title: string; note: string }> = {
 // and the new deck is saved straight into the user's account (and Set, if any).
 export default function CreateFromSource({ mode, classId }: { mode: CreateSourceMode; classId: string | null }) {
   const router = useRouter();
-  const { handleDeckSaved, planData, setUpgradeOpen, refetchClasses } = useDashboard();
+  const { handleDeckSaved, planData, refreshPlan, setUpgradeOpen, refetchClasses } = useDashboard();
   const charLimit = PLANS[planData?.plan ?? 'free'].charLimit;
 
   const [title, setTitle] = useState('');
@@ -36,13 +37,16 @@ export default function CreateFromSource({ mode, classId }: { mode: CreateSource
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [needsUpgrade, setNeedsUpgrade] = useState(false);
+  const [cardCount, setCardCount] = useState(DEFAULT_CARD_COUNT);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const outOfCards = planData !== null && maxCardsFor(planData) === 0;
+
   const trimmed = text.trim();
-  const canSubmit =
+  const canSubmit = !outOfCards && (
     mode === 'paste' ? trimmed.length >= MIN_PASTE_CHARS :
     mode === 'upload' ? files.length > 0 :
-    topic.trim().length >= 3;
+    topic.trim().length >= 3);
 
   const handleFiles = async (list: FileList) => {
     setFileError('');
@@ -86,9 +90,10 @@ export default function CreateFromSource({ mode, classId }: { mode: CreateSource
       const res = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, cardCount }), // the server clamps this to the plan
       });
       const data = await res.json();
+      refreshPlan(); // the free AI card allowance may have changed
       if (!res.ok) {
         setError(data.error || 'Something went wrong. Please try again.');
         setNeedsUpgrade(!!data.upgradeRequired || res.status === 403);
@@ -126,6 +131,13 @@ export default function CreateFromSource({ mode, classId }: { mode: CreateSource
     <div>
       <div className="modal-title" style={{ textAlign: 'center' }}>{COPY[mode].title}</div>
       <p className="modal-note" style={{ marginBottom: '1.25rem', textAlign: 'center' }}>{COPY[mode].note}</p>
+
+      {planData?.plan === 'free' && (
+        <p className="ai-note">
+          This tool uses AI, so free accounts have a limit of {FREE_AI_CARD_ALLOWANCE} AI-generated cards.
+          Typing or importing your own cards is always free and unlimited.
+        </p>
+      )}
 
       <label className="modal-field-label">Deck title (optional)</label>
       <input
@@ -210,6 +222,9 @@ export default function CreateFromSource({ mode, classId }: { mode: CreateSource
           />
         </>
       )}
+
+      <CardCountSlider value={cardCount} onChange={setCardCount} planData={planData} />
+      {outOfCards && <button className="make-link" onClick={() => setUpgradeOpen(true)}>See plans</button>}
 
       {error && (
         <div className="modal-error" style={{ marginTop: '0.75rem' }}>

@@ -10,12 +10,12 @@ import { PLUS_PLANS, MONTHLY_PRICE, LOWEST_PER_MONTH, formatGBP, perMonthPence, 
 export const metadata: Metadata = {
   title: 'Pricing | Free and Plus Plans | Flashcard Maker',
   description:
-    `Start free with 1 generation per day. Upgrade to Flashcard Maker Plus for unlimited generations, AI topic generation, 60-card decks and priority processing. From ${LOWEST_PER_MONTH}/month on the 12-month plan, or ${MONTHLY_PRICE} month to month.`,
+    `Start free with 200 AI-generated cards. Upgrade to Flashcard Maker Plus for unlimited AI cards, AI topic generation and priority processing. From ${LOWEST_PER_MONTH}/month on the 12-month plan, or ${MONTHLY_PRICE} month to month.`,
   alternates: { canonical: 'https://flashcardmaker.co.uk/pricing' },
   openGraph: {
     title: 'Pricing | Free and Plus Plans | Flashcard Maker',
     description:
-      `Start free with 1 generation per day. Upgrade to Plus for unlimited flashcard generations. From ${LOWEST_PER_MONTH}/month.`,
+      `Start free with 200 AI-generated cards. Upgrade to Plus for unlimited AI flashcards. From ${LOWEST_PER_MONTH}/month.`,
     url: 'https://flashcardmaker.co.uk/pricing',
     type: 'website',
   },
@@ -38,14 +38,14 @@ const jsonLd = {
       name: 'Free',
       price: '0',
       priceCurrency: 'GBP',
-      description: '1 generation per day, banks up to 5, 30 cards per deck',
+      description: '200 AI-generated cards, up to 100 per deck, unlimited hand-written cards',
     },
     ...PLUS_PLANS.map(plan => ({
       '@type': 'Offer',
       name: `Plus ${plan.label}`,
       price: (plan.pence / 100).toFixed(2),
       priceCurrency: 'GBP',
-      description: `Unlimited generations, AI topic generation, 60 cards per deck, priority processing. Billed every ${plan.months === 1 ? 'month' : `${plan.months} months`}.`,
+      description: `Unlimited AI-generated cards, AI topic generation, up to 100 cards per deck, priority processing. Billed every ${plan.months === 1 ? 'month' : `${plan.months} months`}.`,
     })),
   ],
 };
@@ -53,7 +53,7 @@ const jsonLd = {
 const FAQS = [
   {
     q: 'Do I need an account to make flashcards?',
-    a: 'No — you can generate one free deck per day with no sign-up at all. Create a free account if you want to save your decks, study with spaced repetition, and bank up to 5 unused generations.',
+    a: 'No — you can generate one free deck per day with no sign-up at all. Create a free account if you want to save your decks, study with spaced repetition, and get 200 AI-generated cards.',
   },
   {
     q: 'Can I cancel Plus any time?',
@@ -79,7 +79,7 @@ export default function PricingPage() {
           <div className="header-content">
             <div className="pill" style={{ margin: '0 auto 1.25rem' }}><Zap size={13} /> Free to start · no card needed</div>
             <h1 className="header-title">Simple pricing, no surprises</h1>
-            <p className="header-description" style={{ margin: '0 auto' }}>Make your first deck free today. Pay only when you want unlimited generations and bigger decks.</p>
+            <p className="header-description" style={{ margin: '0 auto' }}>Make your first deck free today. Pay only when you want unlimited AI cards.</p>
           </div>
         </section>
 

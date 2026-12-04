@@ -33,7 +33,7 @@ const jsonLd = {
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'GBP',
-    description: 'Free plan — 1 generation per day, banks up to 5',
+    description: 'Free plan — 200 AI-generated cards, unlimited hand-written cards',
   },
   creator: {
     '@type': 'Organization',

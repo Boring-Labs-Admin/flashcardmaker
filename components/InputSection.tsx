@@ -4,16 +4,19 @@ import { UploadCloud, FileText, X, Zap, Sparkles } from 'lucide-react';
 import UpgradeModal from '@/components/UpgradeModal';
 import FlashboardModal from '@/components/FlashboardModal';
 import { readAsDataUrl, compressImage, MAX_PAYLOAD_BYTES } from '@/lib/imageCompression';
+import CardCountSlider from '@/components/CardCountSlider';
+import { DEFAULT_CARD_COUNT, FREE_AI_CARD_ALLOWANCE, type UserPlanData } from '@/lib/plans';
 
 export type InputSectionTab = 'paste' | 'upload' | 'topic';
 
 interface InputSectionProps {
-  onSubmit: (content: string | string[]) => void;
+  onSubmit: (content: string | string[], cardCount: number) => void;
   isLoading: boolean;
   charLimit?: number;
   isPlusUser?: boolean;
   isLoggedIn?: boolean;
-  onPromptSubmit?: (prompt: string) => void;
+  onPromptSubmit?: (prompt: string, cardCount: number) => void;
+  planData?: UserPlanData | null;
   initialTab?: InputSectionTab;
 }
 
@@ -59,7 +62,7 @@ export async function readFile(file: File): Promise<UploadedFile> {
 }
 
 const InputSection = forwardRef<InputSectionHandle, InputSectionProps>(
-function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, onPromptSubmit, initialTab }, ref) {
+function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, onPromptSubmit, initialTab, planData = null }, ref) {
   const [activeTab, setActiveTab] = useState<Tab>(initialTab ?? 'paste');
   const [text, setText] = useState('');
   const [prompt, setPrompt] = useState('');
@@ -68,7 +71,15 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
   const [isDragOver, setIsDragOver] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showSignUpModal, setShowSignUpModal] = useState(false);
+  const [cardCount, setCardCount] = useState(DEFAULT_CARD_COUNT);
   const fileRef = useRef<HTMLInputElement>(null);
+  const slider = <CardCountSlider value={cardCount} onChange={setCardCount} planData={planData} />;
+  const aiNote = !isPlusUser && (
+    <p className="ai-note">
+      Paste and upload use AI to write your cards. Free accounts get {FREE_AI_CARD_ALLOWANCE} AI-generated cards;
+      typing your own is unlimited.
+    </p>
+  );
 
   useImperativeHandle(ref, () => ({
     trimToLimit: () => {
@@ -109,7 +120,7 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
 
   const handleSubmitFiles = () => {
     const contents = files.map(f => f.content);
-    onSubmit(contents.length === 1 ? contents[0] : contents);
+    onSubmit(contents.length === 1 ? contents[0] : contents, cardCount);
   };
 
   return (
@@ -139,6 +150,7 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
         {/* Paste text */}
         {activeTab === 'paste' && (
           <div className="gen-panel">
+            {aiNote}
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -161,7 +173,8 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
                 Add more content — paste at least a paragraph of your study notes for best results ({150 - text.trim().length} characters to go).
               </p>
             )}
-            <button className="btn" style={{ marginTop: 'auto' }} onClick={() => onSubmit(text)} disabled={!text.trim() || text.trim().length < 150 || isLoading}>
+            {slider}
+            <button className="btn" style={{ marginTop: 'auto' }} onClick={() => onSubmit(text, cardCount)} disabled={!text.trim() || text.trim().length < 150 || isLoading}>
               <Zap size={18} /> Generate deck
             </button>
           </div>
@@ -170,6 +183,7 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
         {/* Upload */}
         {activeTab === 'upload' && (
           <div className="gen-panel">
+            {aiNote}
             <div
               className={`upload-zone${isDragOver ? ' drag-over' : ''}`}
               onClick={() => fileRef.current?.click()}
@@ -209,6 +223,7 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
                 ))}
               </div>
             )}
+            {slider}
             {files.length > 0 && (
               <button className="btn" style={{ marginTop: 'auto' }} onClick={handleSubmitFiles} disabled={isLoading}>
                 <Zap size={18} /> Generate deck
@@ -233,10 +248,11 @@ function InputSection({ onSubmit, isLoading, charLimit, isPlusUser, isLoggedIn, 
                   placeholder="e.g. The causes of World War 1, Photosynthesis for A-level Biology, JavaScript promises..."
                   disabled={isLoading}
                 />
+                {slider}
                 <button
                   className="btn"
                   style={{ marginTop: 'auto' }}
-                  onClick={() => onPromptSubmit?.(prompt)}
+                  onClick={() => onPromptSubmit?.(prompt, cardCount)}
                   disabled={!prompt.trim() || isLoading}
                 >
                   <Zap size={18} /> Generate deck

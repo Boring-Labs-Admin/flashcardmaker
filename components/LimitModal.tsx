@@ -4,8 +4,9 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import posthog from 'posthog-js';
 import { CalendarClock, FileWarning, Zap, Scissors } from 'lucide-react';
+import { FREE_AI_CARD_ALLOWANCE, MAX_CARDS_PER_DECK } from '@/lib/plans';
 
-type LimitReason = 'daily' | 'generations' | 'chars';
+type LimitReason = 'daily' | 'ai_cards' | 'chars';
 
 interface LimitModalProps {
   isOpen: boolean;
@@ -19,12 +20,12 @@ interface LimitModalProps {
 const CONTENT: Record<LimitReason, { title: string; body: string; cta: string }> = {
   daily: {
     title: "You've used today's free generation",
-    body: "Free accounts get 1 generation per day, banking up to 5. Sign up to start banking yours.",
+    body: `Create a free account to get ${FREE_AI_CARD_ALLOWANCE} AI-generated cards, decks of up to ${MAX_CARDS_PER_DECK}, and a place to save and study them.`,
     cta: 'Sign up free',
   },
-  generations: {
-    title: 'No generations remaining',
-    body: 'You have used all your banked generations for today. Upgrade to Plus for unlimited access.',
+  ai_cards: {
+    title: 'Free AI cards used up',
+    body: `You've used all ${FREE_AI_CARD_ALLOWANCE} AI-generated cards on the free plan. Add cards by hand for free, or upgrade to Plus for unlimited AI cards.`,
     cta: 'Go to your Flashboard',
   },
   chars: {

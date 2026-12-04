@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Plus, FileText, UploadCloud, Wand2 } from 'lucide-react';
+import { FREE_AI_CARD_ALLOWANCE } from '@/lib/plans';
 import CreateFromSource from '@/components/dashboard/CreateFromSource';
 import PlusFeatureModal from '@/components/dashboard/PlusFeatureModal';
 import CreateDeckModal from '@/components/class/CreateDeckModal';
@@ -55,12 +56,12 @@ function CreateFlashcardsContent() {
             <button className="make-option" onClick={() => setView('paste')}>
               <FileText size={26} />
               <b>Paste your notes</b>
-              <span>Drop in a big batch of text and we&apos;ll turn it into cards.</span>
+              <span>AI turns a big batch of text into cards.</span>
             </button>
             <button className="make-option" onClick={() => setView('upload')}>
               <UploadCloud size={26} />
               <b>Upload documents</b>
-              <span>PDFs, Word docs, text files or photos of your notes.</span>
+              <span>AI makes cards from PDFs, Word docs, text files or photos.</span>
             </button>
             <button className="make-option make-option-featured" onClick={openTopic}>
               <Wand2 size={26} />
@@ -68,6 +69,12 @@ function CreateFlashcardsContent() {
               <span>Type a topic and AI writes a full deck for you.</span>
             </button>
           </div>
+          {planData?.plan === 'free' && (
+            <p className="modal-note" style={{ textAlign: 'center', marginTop: '1rem' }}>
+              Pasting and uploading use AI: {planData.ai_cards_remaining} of {FREE_AI_CARD_ALLOWANCE} free AI cards left.
+              Typing your own cards is unlimited.
+            </p>
+          )}
         </div>
       )}
 

@@ -6,7 +6,15 @@ import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { hashIP, checkRateLimit, recordGeneration } from '@/lib/rateLimit';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { PLANS } from '@/lib/plans';
+import {
+  PLANS,
+  ANONYMOUS_MAX_CARDS,
+  DEFAULT_CARD_COUNT,
+  FREE_AI_CARD_ALLOWANCE,
+  MAX_CARDS_PER_DECK,
+  MIN_CARD_COUNT,
+} from '@/lib/plans';
+import { reserveAiCards, refundAiCards, type CardHold } from '@/lib/aiAllowance';
 import {
   checkFreeAccountLimits,
   reserveGeneration,
@@ -33,22 +41,38 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20MB total base64 payload
 interface GenerateContext {
   // Set once a logged-in request has reserved a slot in generation_log (see lib/generationLimits).
   reservation: Reservation | null;
+  // Free accounts only: cards held against the AI allowance until generation succeeds.
+  cardHold: CardHold | null;
 }
 
-// Wrapper: any non-2xx outcome (validation error, Gemini failure) gives the reserved slot back,
-// so a failed attempt doesn't count against the user's rate limit.
+// Wrapper: any non-2xx outcome (validation error, Gemini failure) gives the reserved slot and cards
+// back, so a failed attempt doesn't count against the user's rate limit or AI allowance.
 export async function POST(request: NextRequest) {
-  const ctx: GenerateContext = { reservation: null };
+  const ctx: GenerateContext = { reservation: null, cardHold: null };
+  const rollback = async () => {
+    await releaseReservation(ctx.reservation);
+    if (ctx.cardHold) await refundAiCards(ctx.cardHold.userId, ctx.cardHold.count);
+  };
   let response: NextResponse;
   try {
     response = await handleGenerate(request, ctx);
   } catch (err) {
-    await releaseReservation(ctx.reservation);
+    await rollback();
     throw err;
   }
-  if (!response.ok) await releaseReservation(ctx.reservation);
+  if (!response.ok) await rollback();
   return response;
 }
+
+const allowanceUsedUp = () =>
+  NextResponse.json(
+    {
+      error: `You've used all ${FREE_AI_CARD_ALLOWANCE} AI-generated cards on the free plan. You can still add cards by hand, or upgrade to Plus for unlimited AI cards.`,
+      upgradeRequired: true,
+      limitReason: 'ai_cards',
+    },
+    { status: 429 }
+  );
 
 async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promise<NextResponse> {
   // 1. Check API key / emergency shutoff
@@ -76,13 +100,13 @@ async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promi
   const identifier = hashIP(ip);
 
   // 3. Determine card/char limits and enforce rate limiting
-  let cardLimit: number = PLANS.free.cardLimit;
+  let maxCards: number = MAX_CARDS_PER_DECK;
   let charLimit: number = PLANS.free.charLimit;
   let fileLimit: number = PLANS.free.fileLimit;
   let isAnonymous = false;
 
-  // User ID to deduct from — set for free-plan users, null for plus/anonymous
-  let creditUserId: string | null = null;
+  // User whose AI card allowance is spent — set for free-plan users, null for plus/anonymous
+  let allowanceUserId: string | null = null;
   // User ID for generation logging and rate limiting — set for all logged-in users
   let loggedInUserId: string | null = null;
   // Whether this user can use Plus-only features
@@ -115,7 +139,6 @@ async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promi
 
     if (planData.plan === 'plus') {
       isPlus = true;
-      cardLimit = PLANS.plus.cardLimit;
       charLimit = PLANS.plus.charLimit;
       fileLimit = PLANS.plus.fileLimit;
 
@@ -133,31 +156,10 @@ async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promi
         );
       }
     } else {
-      // Lazy free generation grant: credit days elapsed since last grant, cap at 5
-      const today = new Date().toISOString().split('T')[0];
-      let currentBanked: number = planData.free_banked;
-
-      if (planData.last_grant_date !== today) {
-        const daysDiff = Math.floor(
-          (new Date(today).getTime() - new Date(planData.last_grant_date).getTime()) / 86400000
-        );
-        currentBanked = Math.min(planData.free_banked + daysDiff, 5);
-        await supabaseAdmin
-          .from('user_plans')
-          .update({ free_banked: currentBanked, last_grant_date: today, updated_at: new Date().toISOString() })
-          .eq('user_id', userId);
-      }
-
-      // Early quota check — fast-fail before calling Gemini if definitely out of credits
-      // Authoritative deduction happens atomically via DB function after successful generation
-      if (currentBanked > 0) {
-        creditUserId = userId;
-      } else {
-        return NextResponse.json(
-          { error: 'You have no generations remaining.', upgradeRequired: true },
-          { status: 429 }
-        );
-      }
+      // Fast-fail before calling Gemini if the allowance is already gone.
+      // The authoritative, atomic reservation happens once the request is validated.
+      if ((planData.ai_cards_used ?? 0) >= FREE_AI_CARD_ALLOWANCE) return allowanceUsedUp();
+      allowanceUserId = userId;
 
       // Abuse controls: per-account rate, one-at-a-time cooldown, and a per-network daily cap.
       const limitFailure = await checkFreeAccountLimits(userId, ip, identifier);
@@ -168,12 +170,12 @@ async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promi
         );
       }
 
-      cardLimit = PLANS.free.cardLimit;
       charLimit = PLANS.free.charLimit;
     }
   } else {
     // Anonymous user — IP-based rate limiting
     isAnonymous = true;
+    maxCards = ANONYMOUS_MAX_CARDS;
     const { allowed } = await checkRateLimit(identifier);
     if (!allowed) {
       return NextResponse.json(
@@ -194,11 +196,13 @@ async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promi
   let topic: string | undefined;
 
   let generationMode: string | undefined;
+  let requestedCards: unknown;
   try {
     const body = await request.json();
     rawContent = body.content;
     topic = body.topic;
     generationMode = body.generationMode;
+    requestedCards = body.cardCount;
   } catch {
     return NextResponse.json({ error: 'Invalid request format.' }, { status: 400 });
   }
@@ -284,6 +288,20 @@ async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promi
 
   const contents: string[] = Array.isArray(rawContent) ? rawContent : [rawContent];
 
+  // How many cards to make: the user's "up to" choice, clamped to what their plan allows.
+  const requested = Math.round(Number(requestedCards)) || DEFAULT_CARD_COUNT;
+  let cardLimit = Math.min(maxCards, Math.max(MIN_CARD_COUNT, requested));
+
+  if (allowanceUserId) {
+    const hold = await reserveAiCards(allowanceUserId, cardLimit);
+    if (!hold) {
+      return NextResponse.json({ error: 'Could not check your AI card allowance. Please try again.' }, { status: 500 });
+    }
+    if (hold.count === 0) return allowanceUsedUp();
+    ctx.cardHold = hold;
+    cardLimit = hold.count; // may be fewer than requested if the allowance is nearly used up
+  }
+
   // 5. Build the Gemini request
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -338,12 +356,13 @@ async function handleGenerate(request: NextRequest, ctx: GenerateContext): Promi
 
     // A vague "generate as many as the content supports" instruction measurably caused the model to
     // stop early (verified in testing) — anchoring it on a concrete number recovers full coverage.
-    // ~110 chars of dense study notes tends to support one single-fact flashcard; files get a flat
-    // per-file estimate since their extracted text length isn't known until Gemini parses them.
+    // ~110 chars of dense study notes tends to support one single-fact flashcard. With files the
+    // text length isn't known until Gemini parses them, so aim for what the user asked for.
     const textCharCount = textChunks.reduce((sum, t) => sum + t.length, 0);
-    const estimatedCharCount = textCharCount + fileParts.length * 1500;
-    const estimatedTarget = Math.max(8, Math.min(cardLimit, Math.round(estimatedCharCount / 110)));
-    targetLine = `- This content can reasonably support approximately ${estimatedTarget} distinct flashcards. Aim for that many — do not stop early or consolidate facts together just to produce a shorter deck. Never exceed ${cardLimit}. If the content is genuinely too brief to support that many distinct facts, it's fine to return fewer.`;
+    const estimatedTarget = fileParts.length > 0
+      ? cardLimit
+      : Math.min(cardLimit, Math.max(8, Math.round(textCharCount / 110)));
+    targetLine = `- Aim for approximately ${estimatedTarget} distinct flashcards — do not stop early or consolidate facts together just to produce a shorter deck. Never exceed ${cardLimit}. If the content holds more facts than that, pick the most important ones from across the whole of the material, not just the beginning. If the content is genuinely too brief to support that many distinct facts, it's fine to return fewer.`;
 
     if (fileParts.length > 0) {
       contentParts = [
@@ -445,13 +464,10 @@ ${targetLine}
         answer: card.answer,
       }));
 
-    // Atomic credit deduction via DB function — prevents race conditions from parallel requests
-    try {
-      if (creditUserId) {
-        await supabaseAdmin.rpc('deduct_generation_credit', { p_user_id: creditUserId });
-      }
-    } catch (deductErr) {
-      console.error('Failed to deduct credit after successful generation:', deductErr);
+    // Free accounts: only the cards actually produced count against the allowance.
+    if (ctx.cardHold) {
+      await refundAiCards(ctx.cardHold.userId, ctx.cardHold.count - validFlashcards.length);
+      ctx.cardHold = null;
     }
     if (isAnonymous) await recordGeneration(identifier);
 

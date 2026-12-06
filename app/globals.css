@@ -1865,6 +1865,12 @@ a.game-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); bord
 .mm-stats b { font-size: 1.6rem; font-weight: 800; color: var(--yellow-bolt); }
 .mm-stats span { font-size: 0.72rem; color: rgba(255,255,255,0.7); }
 
+.mm-check-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; width: 100%; max-width: 920px; margin-bottom: 1.25rem; padding-right: 5.5rem; }
+.mm-check-msg { font-size: 0.9rem; font-weight: 600; color: var(--slate); text-align: center; }
+.mm-check-msg.match { color: #2e7d32; }
+.mm-check-msg.wrong { color: #d32f2f; }
+.mm-check-btn { width: auto; padding: 0.7rem 1.4rem; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+.mm-check-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .mm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; width: 100%; max-width: 920px; margin: auto; }
 .mm-tile { perspective: 900px; width: 100%; aspect-ratio: 4 / 3; min-height: 120px; padding: 0; border: none; background: none; cursor: pointer; font: inherit; }
 .mm-tile-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); transform-style: preserve-3d; }
@@ -1901,6 +1907,7 @@ a.game-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); bord
 .mm-help-note { font-size: 0.8rem; opacity: 0.7; margin-bottom: 1rem; }
 
 @media (max-width: 860px) {
+  .mm-check-bar { padding-right: 0; }
   .mm-sidebar { gap: 0.75rem 1.25rem; }
   .mm-game-name { display: none; }
   .mm-stats { flex-direction: row; flex: none; gap: 1.1rem; }

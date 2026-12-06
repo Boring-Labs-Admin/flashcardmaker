@@ -26,6 +26,10 @@ const FAQS = [
     a: 'Click "Study" on any deck to start a Confidence-Based Repetition session — rate how well you knew each answer and cards you\'re shakier on resurface sooner.',
   },
   {
+    q: 'What are Flashcard Games?',
+    a: 'Open "Flashcard Games" in the sidebar to revise your decks as a game. Memory Match turns a deck into rounds of face-down cards: flip two at a time to match each question with its answer. Playing keeps your daily streak going but doesn\'t change your Study progress.',
+  },
+  {
     q: 'What file types can I upload?',
     a: 'PDF, Word documents (.docx/.doc), and common image formats (JPG, PNG, GIF, WEBP, HEIC). Plain text can also be pasted directly.',
   },

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Zap, Layers, CalendarDays, Library, Sparkles, Settings, HelpCircle, LogOut, Menu, X, Flame, BarChart3, FolderOpen } from 'lucide-react';
+import { Zap, Layers, CalendarDays, Library, Sparkles, Settings, HelpCircle, LogOut, Menu, X, Flame, BarChart3, FolderOpen, Gamepad2 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { useDashboard } from '@/lib/dashboard-context';
 import { UserStats } from '@/lib/types';
@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { label: 'Create Flashcards', href: '/dashboard', icon: Zap },
   { label: 'Flashcard Decks', href: '/dashboard/decks', icon: Layers },
   { label: 'Flashcard Groups', href: '/dashboard/groups', icon: FolderOpen },
+  { label: 'Flashcard Games', href: '/dashboard/games', icon: Gamepad2 },
   { label: 'Exam Calendar', href: '/dashboard/exam-calendar', icon: CalendarDays },
   { label: 'Free Library', href: '/dashboard/library', icon: Library },
 ];

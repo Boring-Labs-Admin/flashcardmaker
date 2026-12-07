@@ -2,6 +2,7 @@
 // ever sent from here: never names, email addresses or card content. Nothing is sent or stored
 // unless the visitor has accepted analytics cookies.
 import posthog from 'posthog-js';
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 import type { User } from '@supabase/supabase-js';
 import type { PlanType } from '@/lib/plans';
 import { startPostHog } from '@/lib/consent';
@@ -20,18 +21,34 @@ export function track(event: string, properties?: Record<string, unknown>) {
   }
 }
 
+// A session restored from the sign-in cookie (which is how Google sign-in arrives) is rebuilt from
+// the access token, and that has no creation date, so ask Supabase for it.
+async function accountCreatedAt(user: User): Promise<string | undefined> {
+  if (user.created_at) return user.created_at;
+  // Wait a tick: calling Supabase from inside its own sign-in listener can stall it.
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const { data } = await createClientComponentClient().auth.getUser();
+  return data.user?.created_at;
+}
+
 // Call whenever a session is seen. Supabase repeats its "signed in" notice on page loads and tab
 // switches, and Google sign-in returns with the session already set up, so what counts is whether
 // this browser has already recorded this account, not which notice arrived.
-export function trackSignedIn(user: User) {
+export async function trackSignedIn(user: User) {
   try {
     if (!startPostHog()) return;
     posthog.identify(user.id);
     if (localStorage.getItem(USER_KEY) === user.id) return;
+    // Claimed before the lookup below, so a second notice arriving meanwhile isn't counted too.
     localStorage.setItem(USER_KEY, user.id);
 
+    const createdAt = await accountCreatedAt(user);
+    if (!createdAt) {
+      localStorage.removeItem(USER_KEY); // couldn't tell: try again next time
+      return;
+    }
     const method = user.app_metadata?.provider ?? 'unknown';
-    const isNew = Date.now() - new Date(user.created_at).getTime() < NEW_ACCOUNT_MS;
+    const isNew = Date.now() - new Date(createdAt).getTime() < NEW_ACCOUNT_MS;
     if (isNew && !localStorage.getItem(SIGNUP_KEY_PREFIX + user.id)) {
       localStorage.setItem(SIGNUP_KEY_PREFIX + user.id, '1');
       track('signup_completed', { method });
@@ -39,7 +56,7 @@ export function trackSignedIn(user: User) {
       track('login_completed', { method });
     }
   } catch {
-    // Storage blocked: skip rather than count the same sign-in over and over.
+    // Storage blocked or lookup failed: skip rather than count the same sign-in over and over.
   }
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Gamepad2, Sparkles, ArrowRight, Grid2x2 } from 'lucide-react';
+import { Gamepad2, Sparkles, ArrowRight, Grid2x2, Waypoints } from 'lucide-react';
 
 const GAMES = [
   {
@@ -9,6 +9,12 @@ const GAMES = [
     icon: Grid2x2,
     title: 'Memory Match',
     description: 'Flip cards to match each question with its answer. Bigger decks play in more rounds.',
+  },
+  {
+    href: '/dashboard/games/card-connections',
+    icon: Waypoints,
+    title: 'Card Connections',
+    description: 'Draw strings to join each question to its answer, then check your connections.',
   },
 ];
 

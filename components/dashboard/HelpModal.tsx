@@ -27,7 +27,7 @@ const FAQS = [
   },
   {
     q: 'What are Flashcard Games?',
-    a: 'Open "Flashcard Games" in the sidebar to revise your decks as a game. Memory Match turns a deck into rounds of face-down cards: flip two at a time to match each question with its answer. Playing keeps your daily streak going but doesn\'t change your Study progress.',
+    a: 'Open "Flashcard Games" in the sidebar to revise your decks as a game. Memory Match turns a deck into rounds of face-down cards to flip and match. Card Connections asks you to draw strings between questions and answers. Playing keeps your daily streak going but doesn\'t change your Study progress.',
   },
   {
     q: 'What file types can I upload?',

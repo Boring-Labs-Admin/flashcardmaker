@@ -119,7 +119,14 @@ export default function MemoryMatchGame({ deckTitle, pairs, onExit, onPlayAgain,
     setLocked(true);
     const first = tiles.find(t => t.id === nowFlipped[0])!;
     const second = tiles.find(t => t.id === nowFlipped[1])!;
-    const isMatch = first.pairKey === second.pairKey && first.side !== second.side;
+    // Cards with identical answers are interchangeable, so compare what the answer says, not
+    // which card it came from.
+    const question = first.side === 'question' ? first : second;
+    const answer = first.side === 'question' ? second : first;
+    const expected = tiles.find(t => t.pairKey === question.pairKey && t.side === 'answer')!;
+    const isMatch = first.side !== second.side
+      && answer.text.trim() === expected.text.trim()
+      && answer.image === expected.image;
 
     if (isMatch) {
       setResult('match');

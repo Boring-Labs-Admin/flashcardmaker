@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { Confidence, StudyQueueCard } from '@/lib/types';
 import { CONFIDENCE_REPEAT_FREQUENCY } from './cbrConstants';
+import { track } from '@/lib/analytics';
 
 const GAUGE_DELTA_BY_CONFIDENCE: Record<Confidence, number> = { 1: -10, 2: -5, 3: 0, 4: 5, 5: 10 };
 
@@ -212,12 +213,22 @@ export function StudySessionProvider({
     }));
   }
 
+  function reportSession(summaries: DeckSessionSummary[], endedEarly: boolean) {
+    track('study_session_completed', {
+      cards_studied: summaries.reduce((sum, s) => sum + s.cardsStudied, 0),
+      decks: summaries.length,
+      scope: classId ? 'group' : 'deck',
+      ended_early: endedEarly,
+    });
+    onSessionComplete(summaries);
+  }
+
   // When the queue empties, finish the session exactly once
   useEffect(() => {
     if (queue.length === 0 && totalCards > 0 && !completedRef.current) {
       completedRef.current = true;
       setIsComplete(true);
-      onSessionComplete(buildSummaries());
+      reportSession(buildSummaries(), false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queue.length]);
@@ -228,7 +239,7 @@ export function StudySessionProvider({
     if (completedRef.current) return;
     completedRef.current = true;
     const summaries = buildSummaries();
-    if (summaries.length > 0) onSessionComplete(summaries);
+    if (summaries.length > 0) reportSession(summaries, true);
   }
 
   const currentCard = queue[0] ?? null;

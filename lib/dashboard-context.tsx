@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import posthog from 'posthog-js';
+import { track, setPlanProperty } from '@/lib/analytics';
+import { PLUS_PLANS } from '@/lib/pricing';
 import { useAuth } from '@/lib/auth-context';
 import { Deck, ClassSummary } from '@/lib/types';
 import { UserPlanData } from '@/lib/plans';
@@ -71,10 +72,17 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (planData?.plan) setPlanProperty(planData.plan);
+  }, [planData?.plan]);
+
   // Detect ?payment=success after returning from Stripe Checkout
   useEffect(() => {
     if (searchParams.get('payment') === 'success') {
-      posthog.capture('checkout_completed');
+      const bought = PLUS_PLANS.find(p => p.key === searchParams.get('plan'));
+      track('checkout_completed', bought
+        ? { productKey: bought.key, price: bought.pence / 100, currency: 'GBP', billing_months: bought.months }
+        : undefined);
       setPaymentSuccess(true);
       setSettingsTab('billing');
       setSettingsOpen(true);

@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import posthog from 'posthog-js';
+import { track } from '@/lib/analytics';
 import { Check, Lock } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import LatexRenderer from '@/components/LatexRenderer';
@@ -27,7 +27,7 @@ export default function LibraryDeckView({ deck }: { deck: LibraryDeck }) {
   const lockedCount = deck.cards.length - FREE_LIMIT;
 
   useEffect(() => {
-    if (hasGate) posthog.capture('library_gate_hit', { slug: deck.slug, lockedCount });
+    if (hasGate) track('library_gate_hit', { slug: deck.slug, lockedCount });
   }, [hasGate, deck.slug, lockedCount]);
 
   const toggleFlip = (i: number) =>

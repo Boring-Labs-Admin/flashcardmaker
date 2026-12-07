@@ -77,7 +77,8 @@ export async function POST(request: NextRequest) {
     customer: customerId,
     mode: 'subscription',
     line_items: [{ price: product.priceId, quantity: 1 }],
-    success_url: `${baseUrl}/dashboard?payment=success`,
+    // `plan` only labels the analytics event; the subscription itself is confirmed by the webhook.
+    success_url: `${baseUrl}/dashboard?payment=success&plan=${productKey}`,
     cancel_url: `${baseUrl}/dashboard`,
     client_reference_id: userId,
   });

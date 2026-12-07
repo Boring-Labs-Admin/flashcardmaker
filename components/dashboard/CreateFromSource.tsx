@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UploadCloud, FileText, X, Zap } from 'lucide-react';
 import { useDashboard } from '@/lib/dashboard-context';
+import { track, generationFailureReason } from '@/lib/analytics';
 import { PLANS, DEFAULT_CARD_COUNT, FREE_AI_CARD_ALLOWANCE, maxCardsFor } from '@/lib/plans';
 import CardCountSlider from '@/components/CardCountSlider';
 import { readFile, UploadedFile } from '@/components/InputSection';
@@ -81,6 +82,10 @@ export default function CreateFromSource({ mode, classId }: { mode: CreateSource
     setLoading(true);
     setError('');
     setNeedsUpgrade(false);
+    const event = { source: 'dashboard', mode: mode === 'topic' ? 'prompt' : 'content', input: mode };
+    track('generate_clicked', event);
+    // Stays true until the AI has answered, so a later save problem isn't counted as a failed generation.
+    let generating = true;
     try {
       const body =
         mode === 'topic' ? { content: '', topic: topic.trim(), generationMode: 'prompt' } :
@@ -93,12 +98,16 @@ export default function CreateFromSource({ mode, classId }: { mode: CreateSource
         body: JSON.stringify({ ...body, cardCount }), // the server clamps this to the plan
       });
       const data = await res.json();
+      generating = false;
       refreshPlan(); // the free AI card allowance may have changed
       if (!res.ok) {
+        track('generation_failed', { ...event, status: res.status, reason: generationFailureReason(res.status, data) });
         setError(data.error || 'Something went wrong. Please try again.');
         setNeedsUpgrade(!!data.upgradeRequired || res.status === 403);
         return;
       }
+      if (data.flashcards.length === 0) track('generation_failed', { ...event, reason: 'empty' });
+      else track('deck_generated', { ...event, cardCount: data.flashcards.length, loggedIn: true });
 
       const saveRes = await fetch('/api/decks', {
         method: 'POST',
@@ -112,13 +121,15 @@ export default function CreateFromSource({ mode, classId }: { mode: CreateSource
       });
       const saveData = await saveRes.json();
       if (!saveRes.ok) {
+        track('deck_save_failed', { source: 'dashboard', status: saveRes.status });
         setError(saveData.error || 'Your cards were created but could not be saved. Please try again.');
         return;
       }
       handleDeckSaved(saveData.deck);
       if (classId) await refetchClasses();
-      router.push(`/dashboard/decks/${saveData.deck.id}/edit`);
+      router.push(`/dashboard/decks/${saveData.deck.id}/edit?new=1`);
     } catch {
+      if (generating) track('generation_failed', { ...event, reason: 'request_failed' });
       setError('Failed to connect. Please check your internet connection.');
     } finally {
       setLoading(false);

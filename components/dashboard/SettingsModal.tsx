@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { X, Zap, AlertTriangle, Construction } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { useDashboard, SettingsTab } from '@/lib/dashboard-context';
+import { openCookieSettings } from '@/lib/consent';
 
 const mono: React.CSSProperties = { fontFamily: '"IBM Plex Mono", monospace' };
 
@@ -56,6 +57,10 @@ export default function SettingsModal() {
               <div style={{ marginBottom: '2rem' }}>
                 <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.09em', opacity: 0.45, textTransform: 'uppercase', marginBottom: '0.3rem' }}>Email</div>
                 <div style={{ fontSize: '0.95rem' }}>{user?.email}</div>
+              </div>
+
+              <div style={{ marginBottom: '2rem' }}>
+                <button className="make-link" onClick={() => { setSettingsOpen(false); openCookieSettings(); }}>Cookie settings</button>
               </div>
 
               {deleteError && <div className="error-message">{deleteError}</div>}

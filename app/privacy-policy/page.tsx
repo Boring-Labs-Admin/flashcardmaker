@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
       <NavBar />
       <main style={{ maxWidth: '800px', margin: '0 auto', padding: '3rem 1.5rem', fontFamily: 'sans-serif', lineHeight: 1.7, color: '#1a1a2e' }}>
       <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.5rem' }}>Privacy Policy</h1>
-      <p style={{ opacity: 0.5, fontSize: '0.9rem', marginBottom: '2.5rem' }}>Last updated: November 2026</p>
+      <p style={{ opacity: 0.5, fontSize: '0.9rem', marginBottom: '2.5rem' }}>Last updated: December 2026</p>
 
       <section style={{ marginBottom: '2rem' }}>
         <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>1. Who We Are</h2>
@@ -24,7 +24,8 @@ export default function PrivacyPolicyPage() {
           <li><strong>Account data:</strong> If you sign in with Google, we receive your name and email address. If you create an account with email, we collect your email address, an optional name and a password. Passwords are stored only in hashed form and we cannot read them.</li>
           <li><strong>User content:</strong> Text, documents and files you submit to generate flashcards. They are sent to our AI provider to create your cards and are not kept after processing unless you save the resulting deck.</li>
           <li><strong>Saved decks and study data:</strong> Decks you save, your confidence ratings, study sessions, streaks and exam dates are stored in our database.</li>
-          <li><strong>Usage data:</strong> Pages visited, features used and device and browser information, collected by analytics tools (see Cookies below).</li>
+          <li><strong>Usage data:</strong> Pages visited, features used, what you click (not the text on screen), device and browser information and the site that referred you, collected by analytics tools only if you accept analytics cookies (see Cookies below). Examples of features recorded are creating, editing and studying decks, playing games, reaching a limit and buying a plan.</li>
+          <li><strong>Linking usage to your account:</strong> If you accept analytics cookies and are signed in, PostHog links your usage, including earlier visits from the same browser, to an internal account ID and records whether you are on the free or Plus plan. We do not send it your name or email address as part of that link.</li>
           <li><strong>Technical data:</strong> Your IP address is used to prevent abuse of the free service. We store a one-way hashed version of it alongside usage limits, not the address itself.</li>
           <li><strong>Payment data:</strong> If you buy a paid plan, payment is handled by Stripe. We do not see or store your card details.</li>
         </ul>
@@ -37,12 +38,21 @@ export default function PrivacyPolicyPage() {
           <li>To send account emails such as password resets</li>
           <li>To prevent abuse and enforce fair-use limits</li>
           <li>To understand how the product is used and improve it</li>
-          <li>To show advertising on public pages of the site, where you have agreed to it</li>
         </ul>
         <p>We do not sell your personal data.</p>
       </section>
       <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>4. Third-Party Services</h2>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>4. Our Lawful Bases</h2>
+        <p>UK GDPR requires a lawful basis for using personal data. Ours are:</p>
+        <ul style={{ paddingLeft: '1.5rem' }}>
+          <li><strong>Contract:</strong> running your account, creating, saving and studying your decks, account emails and paid plans.</li>
+          <li><strong>Legitimate interests:</strong> keeping the service secure, and preventing abuse.</li>
+          <li><strong>Consent:</strong> analytics, to understand how the site is used and improve it. You can withdraw it at any time.</li>
+          <li><strong>Legal obligation:</strong> keeping records the law requires, such as payment records.</li>
+        </ul>
+      </section>
+      <section style={{ marginBottom: '2rem' }}>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>5. Third-Party Services</h2>
         <ul style={{ paddingLeft: '1.5rem' }}>
           <li><strong>Supabase</strong> &mdash; authentication and database storage.</li>
           <li><strong>Google</strong> &mdash; Google sign-in, and the Google Gemini AI service, which processes content you submit in order to generate flashcards. Please do not submit sensitive or confidential documents.</li>
@@ -50,29 +60,32 @@ export default function PrivacyPolicyPage() {
           <li><strong>Cloudflare Turnstile</strong> &mdash; a bot check on sign-up and sign-in forms. It may read limited information from your browser to tell people from automated scripts.</li>
           <li><strong>Stripe</strong> &mdash; payment processing for paid plans.</li>
           <li><strong>Google Analytics and PostHog</strong> &mdash; product and website analytics.</li>
-          <li><strong>Google AdSense</strong> &mdash; advertising on public pages. Google and its partners may use cookies to show and measure ads, and to personalise them if you consent. See <a href="https://policies.google.com/technologies/ads" style={{ textDecoration: 'underline' }}>how Google uses data from sites that use its services</a>.</li>
+          <li><strong>Vercel</strong> &mdash; hosts the website.</li>
         </ul>
+        <p>Some of these providers process data outside the UK, including in the United States. Where they do, we rely on the safeguards UK law allows, such as UK adequacy regulations or approved contract terms. Email us for more information.</p>
       </section>
       <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>5. Cookies</h2>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>6. Cookies</h2>
         <p>We use these types of cookies and similar technologies:</p>
         <ul style={{ paddingLeft: '1.5rem' }}>
           <li><strong>Essential:</strong> keep you signed in and protect forms from bots. These do not need consent.</li>
-          <li><strong>Analytics:</strong> Google Analytics and PostHog help us see how the site is used.</li>
-          <li><strong>Advertising:</strong> Google AdSense uses cookies to show and measure ads.</li>
+          <li><strong>Analytics:</strong> Google Analytics and PostHog use cookies and browser storage to help us see how the site is used. They run only if you press Accept on our cookie box.</li>
         </ul>
-        <p>Where the law requires it, we ask for your consent before using analytics and advertising cookies, and you can change your choice at any time. You can also block or delete cookies in your browser settings, though signing in may stop working. You can manage personalised advertising at <a href="https://adssettings.google.com" style={{ textDecoration: 'underline' }}>adssettings.google.com</a>.</p>
+        <p>If you reject, the site works the same. You can change your choice at any time using &ldquo;Cookie settings&rdquo; at the foot of public pages or in your account settings. Your choice is saved in your browser and we ask again after six months. You can also block or delete cookies in your browser settings, though signing in may stop working.</p>
+        <p>We do not currently show adverts. We will update this policy and ask for your consent before using advertising cookies.</p>
       </section>
       <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>6. Data Retention</h2>
-        <p>Account data and saved decks are kept until you delete your account. You can delete your account and all its data from your account settings, or by contacting us.</p>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>7. Data Retention</h2>
+        <p>Account data, saved decks and study data are kept until you delete your account, which you can do from your account settings or by contacting us. Analytics records are held separately and are not removed automatically when you delete your account: email us if you want them deleted. We keep analytics records only as long as they are useful for improving the service, and payment records for as long as the law requires.</p>
       </section>
       <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>7. Your Rights</h2>
-        <p>Under UK GDPR you have the right to access, correct, delete, restrict or object to our use of your personal data, and to withdraw consent at any time. To exercise these rights, contact us at the address below. You can also complain to the Information Commissioner&rsquo;s Office (ico.org.uk).</p>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>8. Your Rights</h2>
+        <p>Under UK GDPR you have the right to access, correct, delete, restrict or object to our use of your personal data, to receive a copy in a portable format, and to withdraw consent at any time. To exercise these rights, contact us at the address below.</p>
+        <p><strong>Your right to object:</strong> you can object at any time to any use we base on legitimate interests, including analytics.</p>
+        <p><strong>Complaints:</strong> if you are unhappy with how we have used your data, email us with &ldquo;Data protection complaint&rdquo; in the subject line. We will acknowledge it within 30 days, look into it without undue delay, keep you informed and tell you the outcome. You can also complain to the Information Commissioner&rsquo;s Office (ico.org.uk).</p>
       </section>
       <section style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>8. Contact</h2>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>9. Contact</h2>
         <p>For any privacy-related questions, please email: <strong>support@flashcardmaker.co.uk</strong></p>
       </section>
     </main>

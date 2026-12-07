@@ -3,6 +3,11 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
+// Off until adverts are actually running: the script contacts Google before any consent. Before
+// switching it on, set up Google's consent message in AdSense and update the privacy policy.
+// (Site ownership is still verified by the meta tag in app/layout.tsx and public/ads.txt.)
+const ADS_ENABLED: boolean = false;
+
 const ADSENSE_CLIENT = 'ca-pub-5558361880956706';
 const SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
 
@@ -17,7 +22,7 @@ export default function AdSenseScript() {
   const blocked = NO_ADS_PREFIXES.some(p => pathname === p || pathname.startsWith(p + '/'));
 
   useEffect(() => {
-    if (blocked) return;
+    if (!ADS_ENABLED || blocked) return;
     if (document.querySelector(`script[src^="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]`)) return;
     const s = document.createElement('script');
     s.async = true;

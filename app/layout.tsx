@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
-import { GoogleAnalytics } from '@next/third-parties/google';
 import './globals.css';
 import 'katex/dist/katex.min.css';
 import { Suspense } from 'react';
 import { AuthProvider } from '@/lib/auth-context';
-import { PostHogProvider } from './providers';
-import { PostHogPageview } from './posthog-pageview';
+import CookieConsent from '@/components/CookieConsent';
 import Footer from '@/components/Footer';
 import AdSenseScript from '@/components/AdSenseScript';
 
@@ -62,7 +60,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <GoogleAnalytics gaId="G-F10E8QHNE4" />
       <body className="font-mono bg-white text-gray-900 antialiased">
         <script
           type="application/ld+json"
@@ -75,16 +72,14 @@ export default function RootLayout({
             }),
           }}
         />
-        <PostHogProvider>
-          <AuthProvider>
-            <Suspense>
-              <PostHogPageview />
-            </Suspense>
-            {children}
-            <Footer />
-            <AdSenseScript />
-          </AuthProvider>
-        </PostHogProvider>
+        <AuthProvider>
+          {children}
+          <Footer />
+          <AdSenseScript />
+          <Suspense>
+            <CookieConsent />
+          </Suspense>
+        </AuthProvider>
       </body>
     </html>
   );

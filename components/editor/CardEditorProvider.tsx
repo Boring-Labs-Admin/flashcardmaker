@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { Flashcard } from '@/lib/types';
 import { useDashboard } from '@/lib/dashboard-context';
+import { track } from '@/lib/analytics';
 
 export type EditorMode = 'simple' | 'advanced' | 'source';
 export type EditorTab = 'preview' | 'edit' | 'browse';
@@ -77,6 +78,7 @@ export function CardEditorProvider({
   const lastSavedCardsRef = useRef<Flashcard[]>(initialCards);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastUndoPushRef = useRef(0);
+  const editTrackedRef = useRef(false);
   const UNDO_CHECKPOINT_MS = 1500;
 
   useEffect(() => {
@@ -208,6 +210,11 @@ export function CardEditorProvider({
         setLastSaved(new Date());
         setHasUnsavedChanges(false);
         handleDeckLocalUpdate(data.deck);
+        // Once per visit to the editor, not once per autosave.
+        if (!editTrackedRef.current) {
+          editTrackedRef.current = true;
+          track('deck_edited', { cardCount: toSave.length });
+        }
       }
     } catch {
       // Non-fatal — autosave will retry on the next change, and the user can hit Save manually

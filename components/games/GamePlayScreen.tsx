@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useDashboard } from '@/lib/dashboard-context';
 import { invalidateStatsCache } from '@/lib/statsCache';
+import { track } from '@/lib/analytics';
 import { MIN_PAIRS, playablePairs, type MatchPair } from '@/lib/memoryMatch';
 
 export interface GameProps {
@@ -35,6 +36,7 @@ function PlayContent({ Game, gameName, pickerHref }: Props) {
   const pairs = useMemo(() => playablePairs(deck?.flashcards ?? []), [deck]);
 
   const handleGameEnd = async (pairsMatched: number) => {
+    track('game_played', { game: gameName, pairs_matched: pairsMatched });
     try {
       const res = await fetch('/api/games/complete', {
         method: 'POST',

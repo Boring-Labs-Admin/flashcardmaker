@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import FlashboardModal from './FlashboardModal';
+import { openCookieSettings } from '@/lib/consent';
 import { SUBJECTS, CURRICULA } from '@/lib/subjects';
 
 export default function Footer() {
@@ -69,6 +70,7 @@ export default function Footer() {
             <Link href="/privacy-policy">Privacy policy</Link>
             <Link href="/terms">Terms of service</Link>
             <a href="mailto:support@flashcardmaker.co.uk">Contact</a>
+            <button onClick={openCookieSettings} className="site-footer-cookie-btn">Cookie settings</button>
           </div>
         </div>
       </div>

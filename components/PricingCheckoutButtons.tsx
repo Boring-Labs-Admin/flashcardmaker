@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import posthog from 'posthog-js';
+import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth-context';
 import FlashboardModal from '@/components/FlashboardModal';
 import {
@@ -16,7 +16,10 @@ export default function PricingCheckoutButtons() {
   const { user } = useAuth();
 
   const handleCheckout = async (productKey: PlusPlanKey) => {
-    posthog.capture('upgrade_clicked', { productKey });
+    // Where the person came from: a limit popup adds ?from=, otherwise the page they're on.
+    const trigger = new URLSearchParams(window.location.search).get('from')
+      ?? (window.location.pathname === '/pricing' ? 'pricing_page' : 'dashboard');
+    track('upgrade_clicked', { productKey, trigger });
     if (!user) {
       setShowSignIn(true);
       return;

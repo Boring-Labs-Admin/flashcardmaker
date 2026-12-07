@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import posthog from 'posthog-js';
+import Link from 'next/link';
 import { loginUrl } from '@/lib/loginUrl';
+import { track, setPlanProperty, generationFailureReason } from '@/lib/analytics';
 import { downloadDeckCsv } from '@/lib/deckExport';
 import { stashPendingDeck } from '@/lib/pendingDeck';
 import { Check, Save, Lock, Download, Trash2, Files, Zap, Target, ArrowLeft } from 'lucide-react';
@@ -56,6 +57,8 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showNudge, setShowNudge] = useState(false);
 
+  const source = topic ? 'subject' : 'home';
+
   const openAuthModal = onOpenModal ?? ((reason: FlashboardModalReason = 'generic') => {
     setModalReason(reason);
     setIsModalOpen(true);
@@ -68,6 +71,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
         const plan = data.anonymous ? 'free' : data.plan;
         setCharLimit(PLANS[plan].charLimit);
         setIsPlusUser(!data.anonymous && data.plan === 'plus');
+        if (!data.anonymous) setPlanProperty(data.plan);
       })
       .catch(() => {}); // silently fail — default free limit already set
   }, [user?.id]);
@@ -90,7 +94,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
     try { if (sessionStorage.getItem(NUDGE_DISMISSED_KEY)) return; } catch { /* storage blocked: still show once */ }
     const timer = setTimeout(() => {
       setShowNudge(true);
-      posthog.capture('signup_nudge_shown');
+      track('signup_nudge_shown');
     }, NUDGE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [user, flashcards.length]);
@@ -105,7 +109,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
   }, [isLoading, flashcards.length, onModeChange]);
 
   const handleSubmit = async (content: string | string[]) => {
-    posthog.capture('generate_clicked', { mode: 'content' });
+    track('generate_clicked', { mode: 'content', source });
     setIsLoading(true);
     setError(null);
     setLimitHit(null);
@@ -119,6 +123,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
       });
       const data = await response.json();
       if (!response.ok) {
+        track('generation_failed', { mode: 'content', source, status: response.status, reason: generationFailureReason(response.status, data) });
         // Other 429s (e.g. the short cooldown between decks) just show their message.
         if (response.status === 429 && (data.anonymous || data.limitReason === 'ai_cards')) {
           setLimitHit(data.anonymous ? 'daily' : 'ai_cards');
@@ -132,7 +137,8 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
       }
       setFlashcards(data.flashcards);
       setCurrentIndex(0);
-      posthog.capture('deck_generated', { mode: 'content', cardCount: data.flashcards.length, loggedIn: !!user });
+      if (data.flashcards.length === 0) track('generation_failed', { mode: 'content', source, reason: 'empty' });
+      else track('deck_generated', { mode: 'content', source, cardCount: data.flashcards.length, loggedIn: !!user });
 
       // Auto-save deck for logged-in users
       if (user) {
@@ -156,6 +162,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
         }
       }
     } catch {
+      track('generation_failed', { mode: 'content', source, reason: 'request_failed' });
       setError('Failed to connect. Please check your internet connection.');
     } finally {
       setIsLoading(false);
@@ -163,7 +170,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
   };
 
   const handlePromptSubmit = async (prompt: string) => {
-    posthog.capture('generate_clicked', { mode: 'prompt' });
+    track('generate_clicked', { mode: 'prompt', source });
     setIsLoading(true);
     setError(null);
     setLimitHit(null);
@@ -177,12 +184,14 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
       });
       const data = await response.json();
       if (!response.ok) {
+        track('generation_failed', { mode: 'prompt', source, status: response.status, reason: generationFailureReason(response.status, data) });
         setError(data.error || 'Something went wrong. Please try again.');
         return;
       }
       setFlashcards(data.flashcards);
       setCurrentIndex(0);
-      posthog.capture('deck_generated', { mode: 'prompt', cardCount: data.flashcards.length, loggedIn: !!user });
+      if (data.flashcards.length === 0) track('generation_failed', { mode: 'prompt', source, reason: 'empty' });
+      else track('deck_generated', { mode: 'prompt', source, cardCount: data.flashcards.length, loggedIn: !!user });
 
       if (user) {
         try {
@@ -201,6 +210,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
         }
       }
     } catch {
+      track('generation_failed', { mode: 'prompt', source, reason: 'request_failed' });
       setError('Failed to connect. Please check your internet connection.');
     } finally {
       setIsLoading(false);
@@ -288,7 +298,7 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
     if (user) {
       setIsSaveModalOpen(true);
     } else {
-      posthog.capture('save_prompt_shown', { reason: 'save' });
+      track('save_prompt_shown', { reason: 'save' });
       // Keep the deck in this browser so it can be saved automatically after they sign in.
       stashPendingDeck(flashcards, topic);
       router.push(loginUrl('save'));
@@ -321,7 +331,16 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
             </div>
             <div className="tool-toolbar-right">
               {savedDeck ? (
-                <span className="saved-indicator"><Check size={15} strokeWidth={2.5} /> Saved to Dashboard</span>
+                <>
+                  <span className="saved-indicator"><Check size={15} strokeWidth={2.5} /> Saved to Dashboard</span>
+                  <Link
+                    href={`/dashboard/study?deckId=${savedDeck.id}`}
+                    className="study-now-btn"
+                    onClick={() => track('study_now_clicked', { from: source })}
+                  >
+                    <Zap size={15} /> Study now
+                  </Link>
+                </>
               ) : !user ? (
                 <button className="locked-btn" onClick={handleSaveClick} title="Create a free account to save this deck forever">
                   <Save size={15} /> Save forever <span className="locked-icon"><Lock size={12} /></span>
@@ -353,8 +372,8 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
         <FlashboardModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} reason={modalReason} />
         <SignupNudgeModal
           isOpen={showNudge && !user}
-          onClose={() => { posthog.capture('signup_nudge_dismissed'); dismissNudge(); }}
-          onSignUp={() => { posthog.capture('signup_nudge_clicked'); dismissNudge(); handleSaveClick(); }}
+          onClose={() => { track('signup_nudge_dismissed'); dismissNudge(); }}
+          onSignUp={() => { track('signup_nudge_clicked'); dismissNudge(); handleSaveClick(); }}
         />
         <DownloadModal
           isOpen={isDownloadModalOpen}
@@ -418,6 +437,8 @@ export default function FlashcardGenerator({ topic, onOpenModal, hideFeatures, o
         reason={limitHit ?? 'daily'}
         onSignIn={() => router.push(loginUrl())}
         charsOver={charsOver}
+        isLoggedIn={!!user}
+        isPlus={isPlusUser}
         onTrimText={limitHit === 'chars' ? () => {
           inputRef.current?.trimToLimit();
           setLimitHit(null);

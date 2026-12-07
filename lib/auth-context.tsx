@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 import type { User, AuthError } from '@supabase/supabase-js';
-import posthog from 'posthog-js';
+import { track, trackSignedIn, trackSignedOut } from '@/lib/analytics';
 import { safeNextPath } from '@/lib/authRedirect';
 
 export interface AuthResult {
@@ -66,8 +66,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   // Client created once synchronously — always available, no null-window race
   const supabaseRef = useRef(createClientComponentClient());
-  // Set while an email sign-up is in flight so the listener below doesn't double-count it.
-  const signupInFlightRef = useRef(false);
 
   useEffect(() => {
     const supabase = supabaseRef.current;
@@ -77,14 +75,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (event === 'INITIAL_SESSION') {
           setLoading(false);
         }
-        if (event === 'SIGNED_IN' && session?.user && !signupInFlightRef.current) {
-          // Treat as a fresh signup if the account was created in the last minute —
-          // distinguishes new signups from returning logins without a server round-trip.
-          // (Email sign-ups are tracked explicitly in signUpWithEmail.)
-          const createdRecently = Date.now() - new Date(session.user.created_at).getTime() < 60_000;
-          posthog.capture(createdRecently ? 'signup_completed' : 'login_completed', {
-            method: session.user.app_metadata?.provider ?? 'unknown',
-          });
+        // Covers email and Google: sign-ups and logins are each recorded once.
+        if ((event === 'INITIAL_SESSION' || event === 'SIGNED_IN') && session?.user) {
+          trackSignedIn(session.user);
+        } else if (event === 'INITIAL_SESSION' || event === 'SIGNED_OUT') {
+          trackSignedOut();
         }
       });
 
@@ -113,7 +108,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signUpWithEmail = async (email: string, password: string, fullName: string, captchaToken?: string | null): Promise<AuthResult> => {
-    signupInFlightRef.current = true;
     try {
       const { data, error } = await supabaseRef.current.auth.signUp({
         email: email.trim(),
@@ -128,16 +122,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Supabase returns a user but no session when email confirmation is required.
       if (!data.session) {
-        posthog.capture('signup_pending_confirmation', { method: 'email' });
+        track('signup_pending_confirmation', { method: 'email' });
         return { error: null, needsConfirmation: true };
       }
-      posthog.capture('signup_completed', { method: 'email' });
       return { error: null };
     } catch (err) {
       return { error: friendlyAuthError(err instanceof Error ? err : { message: 'network' }) };
-    } finally {
-      // Leave the flag up briefly: the SIGNED_IN event can arrive just after signUp resolves.
-      setTimeout(() => { signupInFlightRef.current = false; }, 2000);
     }
   };
 

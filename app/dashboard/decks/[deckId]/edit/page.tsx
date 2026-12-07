@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, Plus, List, Zap, ArrowLeft } from 'lucide-react';
+import { Loader2, Plus, List, Zap, ArrowLeft, X } from 'lucide-react';
 import { useDashboard } from '@/lib/dashboard-context';
+import { track } from '@/lib/analytics';
 import { CardEditorProvider, useCardEditor } from '@/components/editor/CardEditorProvider';
 import CardRow from '@/components/editor/CardRow';
 import CardNavigatorSidebar from '@/components/editor/CardNavigatorSidebar';
@@ -26,6 +27,9 @@ function EditorContent({ classTitle }: { classTitle: string | null }) {
   const router = useRouter();
   const [enhanceIndex, setEnhanceIndex] = useState<number | null>(null);
   const [showImport, setShowImport] = useState(false);
+  // Set by the creation screen, so a brand new deck invites the user to study it.
+  const isNewDeck = useSearchParams().get('new') === '1';
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const rowRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const registerRef = (index: number, el: HTMLDivElement | null) => { rowRefs.current[index] = el; };
@@ -96,6 +100,22 @@ function EditorContent({ classTitle }: { classTitle: string | null }) {
           <Zap size={15} /> Study Deck
         </button>
       </div>
+
+      {isNewDeck && !bannerDismissed && (
+        <div className="study-banner">
+          <div>
+            <strong>Your deck is ready</strong>
+            <span>Check the cards below, or start learning them now.</span>
+          </div>
+          <button
+            className="study-now-btn"
+            onClick={() => { track('study_now_clicked', { from: 'new_deck' }); router.push(`/dashboard/study?deckId=${deckId}`); }}
+          >
+            <Zap size={15} /> Study now
+          </button>
+          <button className="study-banner-close" onClick={() => setBannerDismissed(true)} aria-label="Dismiss"><X size={16} /></button>
+        </div>
+      )}
 
       <div className="editor-tabs">
         <button className={`editor-tab${tab === 'preview' ? ' active' : ''}`} onClick={() => setTab('preview')}>Preview ({cards.length})</button>

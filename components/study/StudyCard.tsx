@@ -7,6 +7,13 @@ import { Confidence } from '@/lib/types';
 
 const RATING_ORDER: Confidence[] = [1, 2, 3, 4, 5];
 
+// Long cards get smaller type so most still fit on screen.
+function textSize(text: string): string {
+  if (text.length > 220) return ' cbr-text-xlong';
+  if (text.length > 100) return ' cbr-text-long';
+  return '';
+}
+
 export default function StudyCard() {
   const { currentCard, isRevealed, revealAnswer, rateCard, cardsShownCount, totalCards, sessionTitle } = useStudySession();
 
@@ -27,7 +34,7 @@ export default function StudyCard() {
 
         <div className="cbr-card-body">
           <span className="cbr-card-icon">Q</span>
-          <div className="cbr-card-question">
+          <div className={`cbr-card-question${textSize(currentCard.question)}`}>
             <LatexRenderer text={currentCard.question} />
           </div>
 
@@ -35,7 +42,7 @@ export default function StudyCard() {
             <>
               <div className="cbr-card-divider" />
               <span className="cbr-card-icon cbr-card-icon-a">A</span>
-              <div className="cbr-card-answer">
+              <div className={`cbr-card-answer${textSize(currentCard.answer)}`}>
                 <LatexRenderer text={currentCard.answer} />
               </div>
             </>

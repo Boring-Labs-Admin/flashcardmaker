@@ -58,24 +58,57 @@ export default function CookieConsent() {
     setReopened(false);
   };
 
+  // First visit: the rest of the page is darkened until they choose. The privacy policy stays
+  // readable (the box links to it), and search-engine crawlers are never blocked.
+  const pathname = usePathname() || '';
+  const [isBot, setIsBot] = useState(false);
+  useEffect(() => {
+    setIsBot(/bot|crawl|spider|slurp|bingpreview|lighthouse|headless/i.test(navigator.userAgent));
+  }, []);
+  const readingPolicy = pathname.startsWith('/privacy-policy');
+  const forced = choice === null && !readingPolicy && !isBot;
+  const showBox = (choice === null && !isBot) || reopened;
+  const overlay = forced || reopened;
+
+  useEffect(() => {
+    if (!forced) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [forced]);
+
+  const box = (
+    <section
+      className="cookie-box"
+      role={overlay ? 'dialog' : undefined}
+      aria-modal={overlay ? true : undefined}
+      aria-label="Cookie choice"
+    >
+      <h2>Cookies on Flashcard Maker</h2>
+      <p>
+        We&apos;d like to use analytics cookies to see how the site is used and improve it.{' '}
+        <Link href="/privacy-policy">Privacy policy</Link>
+      </p>
+      {reopened && choice && <p className="cookie-box-current">Your current choice: {granted ? 'accepted' : 'rejected'}.</p>}
+      <div className="cookie-box-buttons">
+        <button onClick={() => choose('denied')}>Reject</button>
+        <button onClick={() => choose('granted')}>Accept</button>
+      </div>
+    </section>
+  );
+
   return (
     <>
       {granted && <GoogleAnalytics gaId={GA_ID} />}
       <Pageviews granted={granted} accountId={user?.id} />
-      {(choice === null || reopened) && (
-        <section className="cookie-box" aria-label="Cookie choice">
-          <h2>Cookies on Flashcard Maker</h2>
-          <p>
-            We&apos;d like to use analytics cookies to see how the site is used and improve it.{' '}
-            <Link href="/privacy-policy">Privacy policy</Link>
-          </p>
-          {reopened && choice && <p className="cookie-box-current">Your current choice: {granted ? 'accepted' : 'rejected'}.</p>}
-          <div className="cookie-box-buttons">
-            <button onClick={() => choose('denied')}>Reject</button>
-            <button onClick={() => choose('granted')}>Accept</button>
-          </div>
-        </section>
-      )}
+      {showBox && (overlay ? (
+        <div
+          className="cookie-backdrop"
+          onClick={e => { if (reopened && e.target === e.currentTarget) setReopened(false); }}
+        >
+          {box}
+        </div>
+      ) : box)}
     </>
   );
 }

@@ -321,6 +321,8 @@ textarea:focus { outline: none; border-color: var(--yellow-bolt); box-shadow: 0 
 .locked-icon { display: inline-flex; opacity: 0.6; }
 
 /* Cookie choice: both buttons are deliberately identical in size and weight. */
+.cookie-backdrop { position: fixed; inset: 0; z-index: 1590; background: rgba(0,28,62,0.72); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.cookie-backdrop .cookie-box { position: static; width: min(440px, 100%); }
 .cookie-box { position: fixed; left: 1rem; bottom: 1rem; z-index: 1600; width: min(420px, calc(100vw - 2rem)); background: white; border: 2px solid var(--cobalt-blue); border-radius: 14px; padding: 1.1rem 1.25rem; box-shadow: 0 12px 40px rgba(0,50,107,0.25); color: var(--cobalt-blue); font-family: "IBM Plex Mono", monospace; }
 .cookie-box h2 { font-size: 0.95rem; margin: 0 0 0.5rem; }
 .cookie-box p { font-size: 0.8rem; line-height: 1.55; margin: 0 0 0.75rem; }

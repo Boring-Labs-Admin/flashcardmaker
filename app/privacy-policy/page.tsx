@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
         <ul style={{ paddingLeft: '1.5rem' }}>
           <li>To provide and operate the Flashcard Maker service and keep you signed in</li>
           <li>To save and retrieve your flashcard decks and study progress</li>
-          <li>To send account emails such as password resets</li>
+          <li>To send account emails such as password resets, and, only if you have asked for them, study reminder emails</li>
           <li>To prevent abuse and enforce fair-use limits</li>
           <li>To understand how the product is used and improve it</li>
         </ul>
@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
         <ul style={{ paddingLeft: '1.5rem' }}>
           <li><strong>Contract:</strong> running your account, creating, saving and studying your decks, account emails and paid plans.</li>
           <li><strong>Legitimate interests:</strong> keeping the service secure and preventing abuse, and understanding how the dashboard is used (activity and recordings with text hidden) so we can fix problems and build new features. You can object at any time using the switch in Settings.</li>
-          <li><strong>Consent:</strong> analytics cookies and browser storage on public pages, to understand how the site is used. You can withdraw it at any time.</li>
+          <li><strong>Consent:</strong> analytics cookies and browser storage on public pages, to understand how the site is used, and study reminder emails (a single email if you stop studying for a couple of weeks). You can withdraw consent at any time: use the unsubscribe link in any email, the switch in Settings, or the cookie settings link. Reminder emails are switched off unless you turn them on.</li>
           <li><strong>Legal obligation:</strong> keeping records the law requires, such as payment records.</li>
         </ul>
       </section>
@@ -57,7 +57,7 @@ export default function PrivacyPolicyPage() {
         <ul style={{ paddingLeft: '1.5rem' }}>
           <li><strong>Supabase</strong> &mdash; authentication and database storage.</li>
           <li><strong>Google</strong> &mdash; Google sign-in, and the Google Gemini AI service, which processes content you submit in order to generate flashcards. Please do not submit sensitive or confidential documents.</li>
-          <li><strong>Resend</strong> &mdash; delivers account emails such as password resets.</li>
+          <li><strong>Resend</strong> &mdash; delivers account emails such as password resets, and study reminder emails if you have asked for them.</li>
           <li><strong>Cloudflare Turnstile</strong> &mdash; a bot check on sign-up and sign-in forms. It may read limited information from your browser to tell people from automated scripts.</li>
           <li><strong>Stripe</strong> &mdash; payment processing for paid plans.</li>
           <li><strong>Google Analytics and PostHog</strong> &mdash; product and website analytics. PostHog stores its data on servers in the EU and anonymises IP addresses.</li>

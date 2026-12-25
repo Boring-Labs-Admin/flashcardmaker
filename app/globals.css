@@ -1042,6 +1042,8 @@ textarea:focus { outline: none; border-color: var(--yellow-bolt); box-shadow: 0 
 .analytics-notice h2 { font-size: 0.9rem; margin: 0 0 0.4rem; }
 .analytics-notice p { font-size: 0.78rem; line-height: 1.55; margin: 0 0 0.75rem; }
 .analytics-notice-buttons { display: flex; gap: 0.6rem; }
+.auth-check { text-align: left; display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.8rem; line-height: 1.5; margin: 0 0 1rem; cursor: pointer; }
+.auth-check input { margin-top: 0.2rem; flex-shrink: 0; width: 16px; height: 16px; accent-color: var(--cobalt-blue); }
 .analytics-notice-buttons button { flex: 1; background: var(--cobalt-blue); color: white; border: 2px solid var(--cobalt-blue); border-radius: 8px; padding: 0.5rem; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 .analytics-notice-buttons button.secondary { background: white; color: var(--cobalt-blue); }
 .auth-note { font-size: 0.75rem; line-height: 1.55; opacity: 0.75; margin: 0 0 1rem; }

@@ -11,6 +11,7 @@ import UpgradePlanModal from '@/components/dashboard/UpgradePlanModal';
 import SettingsModal from '@/components/dashboard/SettingsModal';
 import HelpModal from '@/components/dashboard/HelpModal';
 import AnalyticsNotice from '@/components/dashboard/AnalyticsNotice';
+import ReminderPrompt from '@/components/dashboard/ReminderPrompt';
 
 function DashboardShell({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -35,6 +36,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
       <SettingsModal />
       <HelpModal />
       <AnalyticsNotice />
+      <ReminderPrompt />
     </DashboardProvider>
   );
 }

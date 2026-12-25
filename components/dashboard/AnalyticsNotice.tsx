@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useDashboard } from '@/lib/dashboard-context';
 
-const SEEN_KEY = 'analytics_notice_seen';
+export const SEEN_KEY = 'analytics_notice_seen';
+export const NOTICE_DONE_EVENT = 'analytics-notice-done';
 
 // Shown once to everyone using the dashboard, so people who signed up earlier also know that
 // their activity is recorded and where to switch it off.
@@ -26,6 +27,7 @@ export default function AnalyticsNotice() {
   const dismiss = () => {
     try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* ignore */ }
     setVisible(false);
+    window.dispatchEvent(new Event(NOTICE_DONE_EVENT));
   };
 
   return (

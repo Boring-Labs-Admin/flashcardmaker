@@ -15,7 +15,7 @@ const TABS: { id: SettingsTab; label: string }[] = [
 ];
 
 export default function SettingsModal() {
-  const { user, analyticsEnabled, setAnalyticsEnabled } = useAuth();
+  const { user, analyticsEnabled, setAnalyticsEnabled, reminderEmails, setReminderEmails } = useAuth();
   const {
     isSettingsOpen, setSettingsOpen, settingsTab, setSettingsTab,
     planData, checkoutLoading, handlePortal,
@@ -74,6 +74,22 @@ export default function SettingsModal() {
                   sessions with all text hidden, so we can fix problems and build new features. We never
                   see your cards or what you type. Turn it off and we stop recording your activity.{' '}
                   <a href="/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>
+                </p>
+              </div>
+
+              <div className="analytics-setting">
+                <label className="analytics-switch">
+                  <input
+                    type="checkbox"
+                    checked={reminderEmails === true}
+                    onChange={e => setReminderEmails(e.target.checked)}
+                  />
+                  <span className="analytics-switch-track" aria-hidden="true" />
+                  <span className="analytics-switch-label">Study reminder emails</span>
+                </label>
+                <p>
+                  Off unless you turn it on. If you stop studying for a couple of weeks we&apos;ll send you a
+                  single email to help you pick up where you left off. Every email has an unsubscribe link.
                 </p>
               </div>
 

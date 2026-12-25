@@ -19,7 +19,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   signInWithGoogle: (next?: string) => Promise<void>;
-  signUpWithEmail: (email: string, password: string, fullName: string, captchaToken?: string | null) => Promise<AuthResult>;
+  signUpWithEmail: (email: string, password: string, fullName: string, captchaToken?: string | null, reminderEmails?: boolean) => Promise<AuthResult>;
   signInWithEmail: (email: string, password: string, captchaToken?: string | null) => Promise<AuthResult>;
   sendPasswordReset: (email: string, captchaToken?: string | null) => Promise<AuthResult>;
   updatePassword: (newPassword: string) => Promise<AuthResult>;
@@ -27,6 +27,9 @@ interface AuthContextType {
   // Whether we may record how this signed-in user uses the dashboard. On unless they switch it off.
   analyticsEnabled: boolean;
   setAnalyticsEnabled: (on: boolean) => Promise<void>;
+  // Study reminder emails: true = said yes, false = said no, null = never asked.
+  reminderEmails: boolean | null;
+  setReminderEmails: (on: boolean) => Promise<void>;
 }
 
 const notReady = async (): Promise<AuthResult> => ({ error: 'Authentication is not available right now.' });
@@ -42,6 +45,8 @@ const AuthContext = createContext<AuthContextType>({
   signOut: async () => {},
   analyticsEnabled: true,
   setAnalyticsEnabled: async () => {},
+  reminderEmails: null,
+  setReminderEmails: async () => {},
 });
 
 // Supabase's messages are developer-facing; map the common ones to something a student can act on.
@@ -71,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [analyticsEnabled, setAnalyticsEnabledState] = useState(true);
+  const [reminderEmails, setReminderEmailsState] = useState<boolean | null>(null);
   // Client created once synchronously — always available, no null-window race
   const supabaseRef = useRef(createClientComponentClient());
 
@@ -81,6 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session?.user ?? null);
         setAnalyticsAccount(session?.user ?? null);
         setAnalyticsEnabledState(session?.user ? !isOptedOut(session.user) : true);
+        const reminders = session?.user?.user_metadata?.reminder_emails;
+        setReminderEmailsState(typeof reminders === 'boolean' ? reminders : null);
         if (event === 'INITIAL_SESSION') {
           setLoading(false);
         }
@@ -116,13 +124,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const signUpWithEmail = async (email: string, password: string, fullName: string, captchaToken?: string | null): Promise<AuthResult> => {
+  const signUpWithEmail = async (email: string, password: string, fullName: string, captchaToken?: string | null, reminders?: boolean): Promise<AuthResult> => {
     try {
       const { data, error } = await supabaseRef.current.auth.signUp({
         email: email.trim(),
         password,
         options: {
-          data: fullName.trim() ? { full_name: fullName.trim() } : undefined,
+          data: {
+            ...(fullName.trim() ? { full_name: fullName.trim() } : {}),
+            ...(typeof reminders === 'boolean' ? { reminder_emails: reminders } : {}),
+          },
           emailRedirectTo: callbackUrl(),
           captchaToken: captchaToken ?? undefined,
         },
@@ -194,6 +205,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Saved on the account, so the daily email job can see it. Only ever set by the person themselves.
+  const setReminderEmails = async (on: boolean) => {
+    if (!user) return;
+    const { error } = await supabaseRef.current.auth.updateUser({ data: { reminder_emails: on } });
+    if (!error) {
+      setReminderEmailsState(on);
+      await supabaseRef.current.auth.refreshSession();
+    }
+  };
+
   const signOut = async () => {
     await supabaseRef.current.auth.signOut();
     setUser(null);
@@ -202,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{
       user, loading, signInWithGoogle, signUpWithEmail, signInWithEmail, sendPasswordReset, updatePassword, signOut,
-      analyticsEnabled, setAnalyticsEnabled,
+      analyticsEnabled, setAnalyticsEnabled, reminderEmails, setReminderEmails,
     }}>
       {children}
     </AuthContext.Provider>

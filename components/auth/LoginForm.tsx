@@ -32,6 +32,7 @@ export default function LoginForm() {
     modeParam === 'signup' || (modeParam !== 'signin' && reason !== 'generic') ? 'signup' : 'signin'
   );
   const [name, setName] = useState('');
+  const [wantsReminders, setWantsReminders] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -70,7 +71,7 @@ export default function LoginForm() {
 
     setSubmitting(true);
     const result = mode === 'signup'
-      ? await signUpWithEmail(email, password, name, captchaToken)
+      ? await signUpWithEmail(email, password, name, captchaToken, wantsReminders)
       : await signInWithEmail(email, password, captchaToken);
     setSubmitting(false);
 
@@ -131,6 +132,13 @@ export default function LoginForm() {
               maxLength={80}
             />
           </div>
+        )}
+
+        {isSignup && (
+          <label className="auth-check">
+            <input type="checkbox" checked={wantsReminders} onChange={e => setWantsReminders(e.target.checked)} />
+            <span>Email me a study reminder if I stop studying for a couple of weeks (optional)</span>
+          </label>
         )}
 
         <div className="auth-field">

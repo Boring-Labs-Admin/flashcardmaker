@@ -10,6 +10,7 @@ import DashboardSidebar from '@/components/dashboard/DashboardSidebar';
 import UpgradePlanModal from '@/components/dashboard/UpgradePlanModal';
 import SettingsModal from '@/components/dashboard/SettingsModal';
 import HelpModal from '@/components/dashboard/HelpModal';
+import AnalyticsNotice from '@/components/dashboard/AnalyticsNotice';
 
 function DashboardShell({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -33,6 +34,7 @@ function DashboardShell({ children }: { children: ReactNode }) {
       <UpgradePlanModal />
       <SettingsModal />
       <HelpModal />
+      <AnalyticsNotice />
     </DashboardProvider>
   );
 }

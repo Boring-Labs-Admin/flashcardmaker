@@ -103,6 +103,14 @@ export default function LoginForm() {
       title={isSignup ? 'Create your free account' : 'Log in to your Dashboard'}
       subtitle={isSignup ? SIGNUP_SUBTITLES[reason] : 'Welcome back — pick up where you left off.'}
     >
+      {isSignup && (
+        <p className="auth-note">
+          By creating an account you agree to our <Link href="/terms">Terms</Link> and{' '}
+          <Link href="/privacy-policy">Privacy policy</Link>. We record how you use the dashboard, with
+          your text hidden, so we can improve Flashcard Maker. You can switch this off any time in Settings.
+        </p>
+      )}
+
       <button type="button" className="modal-btn secondary" onClick={() => signInWithGoogle(next)}>
         Log in / Sign up with Google
       </button>

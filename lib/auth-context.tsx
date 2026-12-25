@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, ReactNode } fro
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 import type { User, AuthError } from '@supabase/supabase-js';
 import { track, trackSignedIn, trackSignedOut } from '@/lib/analytics';
+import { isOptedOut, setAnalyticsAccount, setAnalyticsOptOut } from '@/lib/consent';
 import { safeNextPath } from '@/lib/authRedirect';
 
 export interface AuthResult {
@@ -23,6 +24,9 @@ interface AuthContextType {
   sendPasswordReset: (email: string, captchaToken?: string | null) => Promise<AuthResult>;
   updatePassword: (newPassword: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
+  // Whether we may record how this signed-in user uses the dashboard. On unless they switch it off.
+  analyticsEnabled: boolean;
+  setAnalyticsEnabled: (on: boolean) => Promise<void>;
 }
 
 const notReady = async (): Promise<AuthResult> => ({ error: 'Authentication is not available right now.' });
@@ -36,6 +40,8 @@ const AuthContext = createContext<AuthContextType>({
   sendPasswordReset: notReady,
   updatePassword: notReady,
   signOut: async () => {},
+  analyticsEnabled: true,
+  setAnalyticsEnabled: async () => {},
 });
 
 // Supabase's messages are developer-facing; map the common ones to something a student can act on.
@@ -64,6 +70,7 @@ function friendlyAuthError(error: AuthError | { message: string }): string {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [analyticsEnabled, setAnalyticsEnabledState] = useState(true);
   // Client created once synchronously — always available, no null-window race
   const supabaseRef = useRef(createClientComponentClient());
 
@@ -72,6 +79,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
         setUser(session?.user ?? null);
+        setAnalyticsAccount(session?.user ?? null);
+        setAnalyticsEnabledState(session?.user ? !isOptedOut(session.user) : true);
         if (event === 'INITIAL_SESSION') {
           setLoading(false);
         }
@@ -165,6 +174,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // The setting lives on the account (so it follows them between devices) and is also kept on this
+  // device so that switching off takes effect at once and survives a reload.
+  const setAnalyticsEnabled = async (on: boolean) => {
+    if (!user) return;
+    if (!on) {
+      setAnalyticsOptOut(user.id, true);
+      setAnalyticsEnabledState(false);
+    }
+    try {
+      const { error } = await supabaseRef.current.auth.updateUser({ data: { analytics_off: !on } });
+      if (!error) await supabaseRef.current.auth.refreshSession(); // so a reload sees the new value
+      if (on && !error) {
+        setAnalyticsOptOut(user.id, false);
+        setAnalyticsEnabledState(true);
+      }
+    } catch {
+      // Switching off already applied on this device; switching on simply doesn't happen.
+    }
+  };
+
   const signOut = async () => {
     await supabaseRef.current.auth.signOut();
     setUser(null);
@@ -173,6 +202,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{
       user, loading, signInWithGoogle, signUpWithEmail, signInWithEmail, sendPasswordReset, updatePassword, signOut,
+      analyticsEnabled, setAnalyticsEnabled,
     }}>
       {children}
     </AuthContext.Provider>

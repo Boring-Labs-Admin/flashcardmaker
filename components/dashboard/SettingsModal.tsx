@@ -15,7 +15,7 @@ const TABS: { id: SettingsTab; label: string }[] = [
 ];
 
 export default function SettingsModal() {
-  const { user } = useAuth();
+  const { user, analyticsEnabled, setAnalyticsEnabled } = useAuth();
   const {
     isSettingsOpen, setSettingsOpen, settingsTab, setSettingsTab,
     planData, checkoutLoading, handlePortal,
@@ -30,7 +30,7 @@ export default function SettingsModal() {
 
   return (
     <div className="modal-overlay active" onClick={() => setSettingsOpen(false)}>
-      <div className="modal modal-settings" onClick={(e) => e.stopPropagation()}>
+      <div className="modal modal-settings ph-no-capture" onClick={(e) => e.stopPropagation()}>
         <div className="modal-settings-tabs">
           {TABS.map(tab => (
             <button
@@ -57,6 +57,24 @@ export default function SettingsModal() {
               <div style={{ marginBottom: '2rem' }}>
                 <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.09em', opacity: 0.45, textTransform: 'uppercase', marginBottom: '0.3rem' }}>Email</div>
                 <div style={{ fontSize: '0.95rem' }}>{user?.email}</div>
+              </div>
+
+              <div className="analytics-setting">
+                <label className="analytics-switch">
+                  <input
+                    type="checkbox"
+                    checked={analyticsEnabled}
+                    onChange={e => setAnalyticsEnabled(e.target.checked)}
+                  />
+                  <span className="analytics-switch-track" aria-hidden="true" />
+                  <span className="analytics-switch-label">Help improve Flashcard Maker</span>
+                </label>
+                <p>
+                  Leaving this on lets us see how the dashboard is used, including recordings of your
+                  sessions with all text hidden, so we can fix problems and build new features. We never
+                  see your cards or what you type. Turn it off and we stop recording your activity.{' '}
+                  <a href="/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>
+                </p>
               </div>
 
               <div style={{ marginBottom: '2rem' }}>

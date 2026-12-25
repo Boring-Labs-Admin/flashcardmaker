@@ -22,14 +22,16 @@ function useConsent() {
   return choice;
 }
 
-// Records page views, only once the visitor has accepted.
-function Pageviews({ granted }: { granted: boolean }) {
+// Records page views where allowed.
+function Pageviews({ granted, accountId }: { granted: boolean; accountId?: string }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   useEffect(() => {
-    if (!granted || !pathname) return;
+    if (!pathname) return;
+    // track() itself decides whether this page may be recorded (accepted cookies, or a signed-in
+    // user inside the dashboard).
     track('$pageview', { $current_url: window.location.origin + pathname + (search ? `?${search}` : '') });
-  }, [granted, pathname, search]);
+  }, [granted, accountId, pathname, search]);
   return null;
 }
 
@@ -59,7 +61,7 @@ export default function CookieConsent() {
   return (
     <>
       {granted && <GoogleAnalytics gaId={GA_ID} />}
-      <Pageviews granted={granted} />
+      <Pageviews granted={granted} accountId={user?.id} />
       {(choice === null || reopened) && (
         <section className="cookie-box" aria-label="Cookie choice">
           <h2>Cookies on Flashcard Maker</h2>

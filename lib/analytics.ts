@@ -5,7 +5,7 @@ import posthog from 'posthog-js';
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 import type { User } from '@supabase/supabase-js';
 import type { PlanType } from '@/lib/plans';
-import { startPostHog } from '@/lib/consent';
+import { getConsent, startPostHog } from '@/lib/consent';
 
 const USER_KEY = 'ph_user';
 const SIGNUP_KEY_PREFIX = 'ph_signup_';
@@ -36,8 +36,11 @@ async function accountCreatedAt(user: User): Promise<string | undefined> {
 // this browser has already recorded this account, not which notice arrived.
 export async function trackSignedIn(user: User) {
   try {
+    // Starting PostHog also links it to the signed-in account.
     if (!startPostHog()) return;
-    posthog.identify(user.id);
+    // The sign-up and login counting below keeps notes in browser storage, so it needs the
+    // cookie box to have been accepted. (In-dashboard activity does not.)
+    if (getConsent() !== 'granted') return;
     if (localStorage.getItem(USER_KEY) === user.id) return;
     // Claimed before the lookup below, so a second notice arriving meanwhile isn't counted too.
     localStorage.setItem(USER_KEY, user.id);
@@ -62,9 +65,7 @@ export async function trackSignedIn(user: User) {
 
 export function trackSignedOut() {
   try {
-    if (!localStorage.getItem(USER_KEY)) return; // an ordinary visitor: keep their anonymous ID
     localStorage.removeItem(USER_KEY);
-    if (startPostHog()) posthog.reset();
   } catch {
     // ignore
   }
